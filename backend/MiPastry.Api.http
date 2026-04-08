@@ -1,0 +1,6 @@
+@MiPastry.Api_HostAddress = http://localhost:5130
+
+GET {{MiPastry.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
