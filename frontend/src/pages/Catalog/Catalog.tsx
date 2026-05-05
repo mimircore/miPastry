@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import ProductList from '../components/ProductList';
-import FilterButtons from '../components/FilterButtons';
-import type { Product } from '../context/CartContext';
+import ProductList from '../../components/ProductList';
+import FilterButtons from '../../components/FilterButtons';
+import type { Product } from '../../context/CartContext';
+import './Catalog.css';
 
 const Catalog = () => {
     const [searchParams] = useSearchParams();
@@ -34,9 +35,9 @@ const Catalog = () => {
     });
 
     return (
-        <div style={{ backgroundColor: 'var(--bg-main)', minHeight: '100vh' }}>
+        <div className="catalog-container">
 
-            <div style={{ position: 'relative', height: '200px', overflow: 'hidden', marginBottom: '0' }}>
+            <div className="catalog-hero">
                 <svg viewBox="0 0 1440 200" preserveAspectRatio="none"
                     style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', fill: 'var(--wave-4)', opacity: 0.30 }}>
                     <path d="M0,0 L1440,0 L1440,140 Q1080,200 720,160 Q360,120 0,180 Z" />
@@ -53,15 +54,15 @@ const Catalog = () => {
                     style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', fill: 'var(--wave-1)', opacity: 0.70 }}>
                     <path d="M0,0 L1440,0 L1440,80 Q1080,140 720,100 Q360,60 0,120 Z" />
                 </svg>
-                <div className="container" style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', justifyContent: 'center', zIndex: 10 }}>
-                    <span style={{ color: 'var(--accent-primary)', fontWeight: 600, fontSize: '0.85rem', letterSpacing: '2px', textTransform: 'uppercase', marginBottom: '8px' }}>
+                <div className="container catalog-hero-content">
+                    <span className="catalog-subtitle">
                         🍰 Fresh Daily
                     </span>
-                    <h1 style={{ fontSize: 'clamp(2rem, 4vw, 3rem)', margin: 0, color: 'var(--text-main)' }}>Our Catalog</h1>
+                    <h1 className="catalog-title">Our Catalog</h1>
                 </div>
             </div>
 
-            <div className="container" style={{ paddingTop: '40px', paddingBottom: '80px' }}>
+            <div className="container catalog-content">
                 {initialSearch && (
                     <p style={{ marginBottom: '20px', color: 'var(--text-muted)' }}>
                         Showing results for: <strong>"{initialSearch}"</strong>
