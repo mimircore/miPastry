@@ -6,7 +6,7 @@ import Footer from './components/Footer';
 
 import Home from './pages/Home';
 import Catalog from './pages/Catalog';
-import Auth from './pages/Auth';
+import Auth from './pages/Auth/Auth';
 import Profile from './pages/Profile';
 import Cart from './pages/Cart';
 import Admin from './pages/Admin';
