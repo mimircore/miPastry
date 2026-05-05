@@ -49,6 +49,7 @@ namespace MiPastry.Api.Migrations
                     Email = table.Column<string>(type: "nvarchar(450)", nullable: false),
                     Username = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     Password = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
                     Role = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     Wishlist = table.Column<string>(type: "nvarchar(max)", nullable: false)
                 },
