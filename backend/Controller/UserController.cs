@@ -29,6 +29,6 @@ namespace MiPastry.Api.Controller
             }
 
             return Ok(user);
-        }   
+        }
     }
 }
