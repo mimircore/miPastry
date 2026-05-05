@@ -1,10 +1,11 @@
-import { useCart } from '../context/CartContext';
-import { useAuth } from '../context/AuthContext';
+import { useCart } from '../../context/CartContext';
+import { useAuth } from '../../context/AuthContext';
 import { Trash2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useState, useEffect } from 'react';
-import ProductList from '../components/ProductList';
-import type { Product } from '../context/CartContext';
+import ProductList from '../../components/ProductList';
+import type { Product } from '../../context/CartContext';
+import './Cart.css';
 
 const Cart = () => {
     const { items, updateQuantity, removeFromCart, clearCart, totalPrice } = useCart();
@@ -32,9 +33,9 @@ const Cart = () => {
     };
 
     return (
-        <div style={{ backgroundColor: 'var(--bg-main)', minHeight: '100vh' }}>
+        <div className="cart-container">
 
-            <div style={{ position: 'relative', height: '180px', overflow: 'hidden' }}>
+            <div className="cart-hero">
                 <svg viewBox="0 0 1440 180" preserveAspectRatio="none"
                     style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', fill: 'var(--wave-3)', opacity: 0.35 }}>
                     <path d="M0,0 L1440,0 L1440,120 C1200,180 1080,80 720,140 C360,200 200,100 0,160 Z" />
@@ -47,55 +48,46 @@ const Cart = () => {
                     style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', fill: 'var(--wave-1)', opacity: 0.65 }}>
                     <path d="M0,0 L1440,0 L1440,80 C1200,140 900,40 720,100 C540,160 280,60 0,120 Z" />
                 </svg>
-                <div className="container" style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', justifyContent: 'center', zIndex: 10 }}>
-                    <span style={{ color: 'var(--accent-primary)', fontWeight: 600, fontSize: '0.85rem', letterSpacing: '2px', textTransform: 'uppercase', marginBottom: '8px' }}>🛒 Your Selection</span>
-                    <h1 style={{ fontSize: 'clamp(2rem, 4vw, 3rem)', margin: 0, color: 'var(--text-main)' }}>Shopping Cart</h1>
+                <div className="container cart-hero-content">
+                    <span className="cart-subtitle">🛒 Your Selection</span>
+                    <h1 className="cart-title">Shopping Cart</h1>
                 </div>
             </div>
 
-            <div className="container" style={{ padding: '40px 20px 80px' }}>
+            <div className="container cart-content">
 
-                <div style={{ display: 'flex', gap: '40px', flexWrap: 'wrap', alignItems: 'flex-start' }}>
-                    <div style={{ flex: '1 1 600px' }}>
+                <div className="cart-layout">
+                    <div className="cart-items-section">
                         {items.length === 0 ? (
                             <p className="text-muted" style={{ fontSize: '1.1rem' }}>Your cart is empty. Time to add some sweetness!</p>
                         ) : (
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                            <div className="cart-item-list">
                                 {items.map(item => (
-                                    <div key={item.id} style={{
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        gap: '20px',
-                                        backgroundColor: 'var(--bg-card)',
-                                        padding: '20px',
-                                        borderRadius: '20px',
-                                        boxShadow: 'var(--shadow-sm)',
-                                        border: '1px solid var(--accent-light)'
-                                    }}>
+                                    <div key={item.id} className="cart-item-card">
                                         <img 
                                             src={item.image} 
                                             alt={item.name} 
-                                            style={{ width: '80px', height: '80px', objectFit: 'cover', borderRadius: '12px' }}
+                                            className="cart-item-img"
                                             onError={e => { e.currentTarget.src = 'https://images.unsplash.com/photo-1551106652-a5bcf4b29ce6?auto=format&fit=crop&q=80&w=200'; }}
                                         />
-                                        <div style={{ flex: 1 }}>
-                                            <h3 style={{ fontSize: '1.1rem', margin: '0 0 8px 0' }}>{item.name}</h3>
-                                            <p style={{ color: 'var(--accent-primary)', fontWeight: 600, margin: 0 }}>${item.price.toFixed(2)}</p>
+                                        <div className="cart-item-info">
+                                            <h3 className="cart-item-name">{item.name}</h3>
+                                            <p className="cart-item-price">${item.price.toFixed(2)}</p>
                                         </div>
 
-                                        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                        <div className="cart-qty-controls">
                                             <button
                                                 onClick={() => updateQuantity(item.id, item.quantity - 1)}
-                                                style={{ width: '30px', height: '30px', borderRadius: '15px', backgroundColor: 'var(--bg-main)', border: '1px solid rgba(141,110,99,0.2)' }}
+                                                className="cart-qty-btn"
                                             >-</button>
-                                            <span style={{ fontWeight: 600, width: '20px', textAlign: 'center' }}>{item.quantity}</span>
+                                            <span className="cart-qty-value">{item.quantity}</span>
                                             <button
                                                 onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                                                style={{ width: '30px', height: '30px', borderRadius: '15px', backgroundColor: 'var(--bg-main)', border: '1px solid rgba(141,110,99,0.2)' }}
+                                                className="cart-qty-btn"
                                             >+</button>
                                         </div>
 
-                                        <button onClick={() => removeFromCart(item.id)} style={{ color: 'var(--heart-color)', marginLeft: '10px' }}>
+                                        <button onClick={() => removeFromCart(item.id)} className="cart-remove-btn">
                                             <Trash2 size={20} />
                                         </button>
                                     </div>
@@ -104,29 +96,20 @@ const Cart = () => {
                         )}
                     </div>
 
-                    <div style={{
-                        flex: '1 1 300px',
-                        backgroundColor: 'var(--bg-card)',
-                        padding: '30px',
-                        borderRadius: '20px',
-                        boxShadow: 'var(--shadow-md)',
-                        border: '1px solid var(--accent-light)',
-                        position: 'sticky',
-                        top: '100px'
-                    }}>
-                        <h3 style={{ fontSize: '1.5rem', marginBottom: '20px' }}>Order Summary</h3>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '16px', color: 'var(--text-muted)' }}>
+                    <div className="cart-summary">
+                        <h3 className="cart-summary-title">Order Summary</h3>
+                        <div className="cart-summary-row">
                             <span>Subtotal</span>
                             <span>${totalPrice.toFixed(2)}</span>
                         </div>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '16px', color: 'var(--text-muted)' }}>
+                        <div className="cart-summary-row">
                             <span>Delivery</span>
                             <span>$5.00</span>
                         </div>
-                        <hr style={{ border: 'none', borderTop: '1px solid rgba(141, 110, 99, 0.2)', margin: '20px 0' }} />
-                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '30px', fontSize: '1.25rem', fontWeight: 700 }}>
+                        <hr className="cart-summary-divider" />
+                        <div className="cart-summary-total">
                             <span>Total</span>
-                            <span style={{ color: 'var(--accent-primary)' }}>${(totalPrice > 0 ? totalPrice + 5 : 0).toFixed(2)}</span>
+                            <span className="cart-summary-total-val">${(totalPrice > 0 ? totalPrice + 5 : 0).toFixed(2)}</span>
                         </div>
                         <button className="btn-primary" disabled={totalPrice === 0} onClick={handleCheckout}>
                             Proceed to Checkout
@@ -140,16 +123,8 @@ const Cart = () => {
                 </div>
 
                 {showPaymentModal && (
-                    <div style={{
-                        position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
-                        backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 2000,
-                        display: 'flex', alignItems: 'center', justifyContent: 'center'
-                    }}>
-                        <div style={{
-                            backgroundColor: 'var(--bg-card)', padding: '40px', borderRadius: '20px',
-                            width: '90%', maxWidth: '400px', textAlign: 'center', boxShadow: 'var(--shadow-md)',
-                            border: '1px solid var(--accent-light)'
-                        }}>
+                    <div className="payment-modal-overlay">
+                        <div className="payment-modal-content">
                             <h2 style={{ marginBottom: '20px' }}>Select Payment Method</h2>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
                                 <button className="btn-primary" onClick={async () => {
