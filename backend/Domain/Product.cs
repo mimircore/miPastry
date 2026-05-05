@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace MiPastry.Api.Models;
+namespace MiPastry.Api.Domain;
 
 public class Product
 {

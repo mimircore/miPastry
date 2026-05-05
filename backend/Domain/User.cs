@@ -1,12 +1,13 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace MiPastry.Api.Models;
+namespace MiPastry.Api.Domain;
 
 public class User
 {
+    public int Id { get; set; }
     [Key]
     public string Email { get; set; } = string.Empty;
-    public string? Nickname { get; set; }
+    public string Username { get; set; } = string.Empty;
     public string? Password { get; set; }
     public string Role { get; set; } = "user";
     public string Wishlist { get; set; } = "[]";
