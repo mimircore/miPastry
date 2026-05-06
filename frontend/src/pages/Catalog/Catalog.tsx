@@ -11,17 +11,22 @@ const Catalog = () => {
 
     const [products, setProducts] = useState<Product[]>([]);
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
     const [activeCategory, setActiveCategory] = useState('All');
 
     useEffect(() => {
-        fetch('http://localhost:5000/api/products')
-            .then(res => res.json())
+        fetch('http://localhost:5130/api/products')
+            .then(res => {
+                if (!res.ok) throw new Error('Ошибка сервера при загрузке продуктов');
+                return res.json();
+            })
             .then((data: Product[]) => {
                 setProducts(data);
                 setLoading(false);
             })
             .catch(err => {
                 console.error('Error fetching catalog', err);
+                setError(err.message || 'Ошибка сети');
                 setLoading(false);
             });
     }, []);
@@ -69,8 +74,10 @@ const Catalog = () => {
                     </p>
                 )}
 
-                {loading ? (
-                    <div style={{ textAlign: 'center', padding: '100px 0' }}>Baking products...</div>
+                {error ? (
+                    <div style={{ textAlign: 'center', padding: '100px 0', color: 'red' }}>Ошибка: {error}</div>
+                ) : loading ? (
+                    <div style={{ textAlign: 'center', padding: '100px 0' }}>Загрузка продуктов...</div>
                 ) : (
                     <>
                         <FilterButtons

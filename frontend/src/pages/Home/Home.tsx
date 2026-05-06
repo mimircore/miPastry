@@ -9,16 +9,21 @@ import './Home.css';
 const Home = () => {
     const [featured, setFeatured] = useState<Product[]>([]);
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
-        fetch('http://localhost:5000/api/products')
-            .then(res => res.json())
+        fetch('http://localhost:5130/api/products')
+            .then(res => {
+                if (!res.ok) throw new Error('Ошибка сервера');
+                return res.json();
+            })
             .then((data: Product[]) => {
                 setFeatured(data.slice(0, 4));
                 setLoading(false);
             })
             .catch(err => {
                 console.error('Error fetching products', err);
+                setError(err.message || 'Ошибка сети');
                 setLoading(false);
             });
     }, []);
@@ -43,8 +48,10 @@ const Home = () => {
                         </Link>
                     </div>
 
-                    {loading ? (
-                        <div style={{ textAlign: 'center', padding: '60px', color: 'var(--text-muted)' }}>Loading delicacies...</div>
+                    {error ? (
+                        <div style={{ textAlign: 'center', padding: '60px', color: 'red' }}>Ошибка: {error}</div>
+                    ) : loading ? (
+                        <div style={{ textAlign: 'center', padding: '60px', color: 'var(--text-muted)' }}>Загрузка...</div>
                     ) : (
                         <ProductList products={featured} />
                     )}

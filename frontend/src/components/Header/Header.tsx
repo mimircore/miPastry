@@ -2,6 +2,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
 import { ShoppingCart, User, LogOut } from 'lucide-react';
+import SearchBar from '../SearchBar/SearchBar';
 import './Header.css';
 
 const Header = () => {
@@ -22,6 +23,9 @@ const Header = () => {
                 </Link>
 
                 <div className="header-nav">
+                    <div className="header-search">
+                        <SearchBar />
+                    </div>
                     <Link to="/" className="header-link">Home</Link>
                     <Link to="/catalog" className="header-link">Catalog</Link>
                     <Link to="/about" className="header-link">About</Link>

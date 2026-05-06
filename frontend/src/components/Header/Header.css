@@ -37,6 +37,11 @@
     padding-right: 8px;
 }
 
+.header-search {
+    margin-right: 16px;
+    width: 240px;
+}
+
 .header-link {
     color: var(--text-main);
     transition: color 0.2s;
