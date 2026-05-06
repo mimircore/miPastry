@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("MiPastry.Api")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+b7a2342ea728f60d6bcbe72d2b9194bf3ff7eb39")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+1cc0104497a67b7bd7d1020212c625c4866f61ab")]
 [assembly: System.Reflection.AssemblyProductAttribute("MiPastry.Api")]
 [assembly: System.Reflection.AssemblyTitleAttribute("MiPastry.Api")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
