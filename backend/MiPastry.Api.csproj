@@ -21,4 +21,20 @@
     <PackageReference Include="Swashbuckle.AspNetCore" Version="10.1.7" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="miPastry.BusinessLogic\miPastry.BusinessLogic.csproj" />
+    <ProjectReference Include="miPastry.Domain\miPastry.Domain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Remove="miPastry.BusinessLogic\**" />
+    <Compile Remove="miPastry.Domain\**" />
+    <Content Remove="miPastry.BusinessLogic\**" />
+    <Content Remove="miPastry.Domain\**" />
+    <EmbeddedResource Remove="miPastry.BusinessLogic\**" />
+    <EmbeddedResource Remove="miPastry.Domain\**" />
+    <None Remove="miPastry.BusinessLogic\**" />
+    <None Remove="miPastry.Domain\**" />
+  </ItemGroup>
+
 </Project>

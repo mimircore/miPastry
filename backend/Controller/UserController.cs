@@ -1,4 +1,5 @@
-using MiPastry.Api.Domain;
+using miPastry.Domain.Entities;
+using miPastry.BusinessLogic.DTOs.Users;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -12,13 +13,14 @@ namespace MiPastry.Api.Controller
         private static List<User> _users = new();
         public static int nextId = 1;
 
-        [HttpGet(template:"all")]
+        [HttpGet("all")]
         public IActionResult GetAllUser()
         {
-            return Ok(_users);
+            var userDtos = _users.Select(u => u.ToDto()).ToList();
+            return Ok(userDtos);
         }
 
-        [HttpGet(template:"{id}")]
+        [HttpGet("{id}")]
         public IActionResult GetUserById(int id)
         {
             var user = _users.FirstOrDefault(u => u.Id == id);
@@ -28,7 +30,7 @@ namespace MiPastry.Api.Controller
                 return NotFound(new { Message = $"User with ID {id} not found" });
             }
 
-            return Ok(user);
+            return Ok(user.ToDto());
         }
     }
 }
