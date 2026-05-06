@@ -1,0 +1,115 @@
+.header-glass {
+    position: sticky;
+    top: 0;
+    background-color: rgba(255, 248, 240, 0.7);
+    backdrop-filter: blur(12px) saturate(180%);
+    -webkit-backdrop-filter: blur(12px) saturate(180%);
+    z-index: 1000;
+    border-bottom: 1px solid rgba(245, 223, 199, 0.5);
+    box-shadow: 0 4px 30px rgba(120, 60, 15, 0.05);
+    transition: background-color 0.3s ease, backdrop-filter 0.3s ease;
+}
+
+.header-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 80px;
+    gap: 20px;
+}
+
+.header-logo {
+    font-size: 32px;
+    font-weight: 800;
+    font-family: 'Playfair Display', serif;
+    color: var(--text-main);
+    letter-spacing: -0.5px;
+}
+
+.header-nav {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    font-weight: 600;
+    padding-right: 8px;
+}
+
+.header-search {
+    margin-right: 16px;
+    width: 240px;
+}
+
+.header-link {
+    color: var(--text-main);
+    transition: color 0.2s;
+}
+
+.header-link:hover {
+    color: var(--accent-primary);
+}
+
+.header-link-admin {
+    color: var(--accent-primary);
+}
+
+.header-cart-wrapper {
+    display: flex;
+    align-items: center;
+    position: relative;
+    color: var(--text-main);
+    margin-left: 10px;
+    transition: transform 0.2s ease;
+}
+
+.header-cart-wrapper:hover {
+    transform: scale(1.1);
+    color: var(--accent-primary);
+}
+
+.cart-badge {
+    position: absolute;
+    top: -6px;
+    right: -10px;
+    background-color: var(--heart-color);
+    color: #fff;
+    font-size: 12px;
+    font-weight: bold;
+    height: 20px;
+    min-width: 20px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 4px;
+    box-shadow: 0 2px 5px rgba(231, 76, 60, 0.4);
+    animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes popIn {
+    0% {
+        transform: scale(0);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+.header-user-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.header-icon-btn {
+    color: var(--text-main);
+    transition: color 0.2s, transform 0.2s;
+}
+
+.header-icon-btn:hover {
+    color: var(--accent-primary);
+    transform: scale(1.1);
+}

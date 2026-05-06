@@ -1,0 +1,225 @@
+.admin-container {
+    padding: 60px 20px;
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.admin-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.admin-title {
+    font-size: 2.2rem;
+    margin: 0;
+}
+
+.admin-btn-add {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: auto;
+    padding: 12px 24px;
+}
+
+.admin-alert {
+    padding: 12px 20px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    font-weight: 600;
+}
+
+.admin-alert.success {
+    background-color: #e8f5e9;
+    color: #2e7d32;
+}
+
+.admin-alert.error {
+    background-color: #ffebee;
+    color: #c62828;
+}
+
+.admin-form-card {
+    background-color: #fff;
+    border-radius: 16px;
+    padding: 30px;
+    box-shadow: var(--shadow-md);
+    margin-bottom: 30px;
+}
+
+.admin-form-title {
+    margin-bottom: 20px;
+    font-size: 1.4rem;
+}
+
+.admin-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+@media (max-width: 768px) {
+    .admin-form-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.admin-form-label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.admin-input {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1.5px solid rgba(141, 110, 99, 0.25);
+    font-size: 0.95rem;
+    outline: none;
+    background: #faf8f5;
+    transition: border-color 0.2s ease;
+}
+
+.admin-input:focus {
+    border-color: var(--accent-primary);
+}
+
+.admin-form-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+}
+
+.admin-btn-cancel {
+    padding: 10px 20px;
+    border-radius: 8px;
+    border: 1px solid rgba(141, 110, 99, 0.3);
+    background: transparent;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.admin-btn-cancel:hover {
+    background-color: rgba(141, 110, 99, 0.05);
+}
+
+.admin-btn-submit {
+    width: auto;
+    padding: 10px 28px;
+}
+
+.admin-table-card {
+    background-color: #fff;
+    border-radius: 16px;
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+}
+
+.admin-table-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid rgba(141, 110, 99, 0.12);
+}
+
+.admin-table-title {
+    font-size: 1.2rem;
+    margin: 0;
+}
+
+.admin-table-wrapper {
+    overflow-x: auto;
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.admin-table th {
+    padding: 12px 14px;
+    vertical-align: middle;
+    border-bottom: 1px solid rgba(141, 110, 99, 0.12);
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    background-color: var(--bg-main);
+    text-align: left;
+}
+
+.admin-table td {
+    padding: 12px 14px;
+    vertical-align: middle;
+    border-bottom: 1px solid rgba(141, 110, 99, 0.12);
+    font-size: 0.95rem;
+}
+
+.admin-table tr {
+    transition: background 0.15s;
+}
+
+.admin-table tr:hover {
+    background-color: #faf8f5;
+}
+
+.admin-product-img {
+    width: 56px;
+    height: 56px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.admin-category-badge {
+    padding: 4px 10px;
+    border-radius: 20px;
+    background-color: var(--bg-main);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.admin-action-group {
+    display: flex;
+    gap: 8px;
+}
+
+.admin-action-btn {
+    border: none;
+    border-radius: 8px;
+    padding: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.1s ease;
+}
+
+.admin-action-btn:hover {
+    transform: scale(1.05);
+}
+
+.admin-action-btn.edit {
+    background: #fff8e1;
+    color: #f57f17;
+}
+
+.admin-action-btn.delete {
+    background: #ffebee;
+    color: #c62828;
+}
+
+.admin-action-btn.save {
+    background: #e8f5e9;
+    color: #2e7d32;
+}
+
+.admin-action-btn.cancel {
+    background: #fafafa;
+    color: var(--text-muted);
+}

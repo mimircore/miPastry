@@ -1,5 +1,6 @@
-import ProductCard from './ProductCard';
-import type { Product } from '../context/CartContext';
+import ProductCard from '../ProductCard/ProductCard';
+import type { Product } from '../../context/CartContext';
+import './ProductList.css';
 
 interface ProductListProps {
     products: Product[];
@@ -8,19 +9,14 @@ interface ProductListProps {
 const ProductList = ({ products }: ProductListProps) => {
     if (products.length === 0) {
         return (
-            <div style={{ textAlign: 'center', padding: '60px 20px', color: 'var(--text-muted)' }}>
+            <div className="product-list-empty">
                 <p>No pastries found matching your criteria.</p>
             </div>
         );
     }
 
     return (
-        <div style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))',
-            gap: '30px',
-            padding: '20px 0'
-        }}>
+        <div className="product-list-grid">
             {products.map(product => (
                 <ProductCard key={product.id} product={product} />
             ))}
