@@ -12,13 +12,13 @@ namespace MiPastry.Api.Controller
         private static List<User> _users = new();
         public static int nextId = 1;
 
-        [HttpGet(template:"all")]
+        [HttpGet(template: "all")]
         public IActionResult GetAllUser()
         {
             return Ok(_users);
         }
 
-        [HttpGet(template:"{id}")]
+        [HttpGet(template: "{id}")]
         public IActionResult GetUserById(int id)
         {
             var user = _users.FirstOrDefault(u => u.Id == id);
@@ -29,15 +29,7 @@ namespace MiPastry.Api.Controller
             }
 
             return Ok(user);
-<<<<<<< Updated upstream
-        }   
-=======
         }
-
-
-
-
-
 
         [HttpPost]
         public IActionResult CreateUser([FromBody] User user)
@@ -79,6 +71,5 @@ namespace MiPastry.Api.Controller
 
             return NoContent();
         }
->>>>>>> Stashed changes
     }
 }
