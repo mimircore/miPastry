@@ -3,7 +3,7 @@ import { useAuth } from '../../context/AuthContext';
 import { Trash2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useState, useEffect } from 'react';
-import ProductList from '../../components/ProductList';
+import ProductList from '../../components/ProductList/ProductList';
 import type { Product } from '../../context/CartContext';
 import './Cart.css';
 

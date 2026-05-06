@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import ProductList from '../../components/ProductList';
-import FilterButtons from '../../components/FilterButtons';
+import ProductList from '../../components/ProductList/ProductList';
+import FilterButtons from '../../components/FilterButtons/FilterButtons';
 import type { Product } from '../../context/CartContext';
 import './Catalog.css';
 

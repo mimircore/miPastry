@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
-import Hero3D from '../../components/Hero3D';
-import ProductList from '../../components/ProductList';
+import Hero3D from '../../components/Hero3D/Hero3D';
+import ProductList from '../../components/ProductList/ProductList';
 import type { Product } from '../../context/CartContext';
 import { Link } from 'react-router-dom';
 import { Sparkles, Leaf, Heart } from 'lucide-react';

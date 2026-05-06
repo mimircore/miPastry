@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { User as UserIcon, Heart, Package } from 'lucide-react';
-import ProductCard from '../../components/ProductCard';
+import ProductCard from '../../components/ProductCard/ProductCard';
 import type { Product } from '../../context/CartContext';
 import './Profile.css';
 
