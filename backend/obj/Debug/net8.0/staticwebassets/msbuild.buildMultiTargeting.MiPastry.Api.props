@@ -1,3 +1,0 @@
-﻿<Project>
-  <Import Project="../build/MiPastry.Api.props" />
-</Project>
