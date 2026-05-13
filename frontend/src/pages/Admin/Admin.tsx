@@ -27,7 +27,7 @@ const Admin = () => {
     const fetchProducts = async () => {
         setLoading(true);
         try {
-            const res = await fetch('http://localhost:5000/api/products');
+            const res = await fetch('http://localhost:5130/api/products');
             const data = await res.json();
             setProducts(data);
         } catch (e) {
@@ -44,7 +44,7 @@ const Admin = () => {
     const handleDelete = async (id: string) => {
         if (!window.confirm('Delete this product?')) return;
         try {
-            await fetch(`http://localhost:5000/api/products/${id}`, { method: 'DELETE' });
+            await fetch(`http://localhost:5130/api/products/${id}`, { method: 'DELETE' });
             setProducts(prev => prev.filter(p => p.id !== id));
             flash('Product deleted.');
         } catch {
@@ -59,7 +59,7 @@ const Admin = () => {
 
     const saveEdit = async (id: string) => {
         try {
-            const res = await fetch(`http://localhost:5000/api/products/${id}`, {
+            const res = await fetch(`http://localhost:5130/api/products/${id}`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(editData),
@@ -79,7 +79,7 @@ const Admin = () => {
     const handleAdd = async (e: React.FormEvent) => {
         e.preventDefault();
         try {
-            const res = await fetch('http://localhost:5000/api/products', {
+            const res = await fetch('http://localhost:5130/api/products', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ name: addName, price: addPrice, category: addCategory, image: addImage }),

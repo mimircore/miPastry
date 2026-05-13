@@ -15,7 +15,7 @@ const Cart = () => {
     const [similarProducts, setSimilarProducts] = useState<Product[]>([]);
 
     useEffect(() => {
-        fetch('http://localhost:5000/api/products')
+        fetch('http://localhost:5130/api/products')
             .then(res => res.json())
             .then((data: Product[]) => {
                 const sorted = data.sort((a, b) => b.likes - a.likes).slice(0, 4);
@@ -129,7 +129,7 @@ const Cart = () => {
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
                                 <button className="btn-primary" onClick={async () => {
                                     try {
-                                        await fetch('http://localhost:5000/api/user/orders', {
+                                        await fetch('http://localhost:5130/api/user/orders', {
                                             method: 'POST',
                                             headers: { 'Content-Type': 'application/json' },
                                             body: JSON.stringify({ email: user?.email, items, total: totalPrice + 5, date: new Date().toISOString() })
@@ -143,7 +143,7 @@ const Cart = () => {
                                 </button>
                                 <button className="btn-primary" style={{ backgroundColor: 'var(--text-main)' }} onClick={async () => {
                                     try {
-                                        await fetch('http://localhost:5000/api/user/orders', {
+                                        await fetch('http://localhost:5130/api/user/orders', {
                                             method: 'POST',
                                             headers: { 'Content-Type': 'application/json' },
                                             body: JSON.stringify({ email: user?.email, items, total: totalPrice + 5, date: new Date().toISOString() })

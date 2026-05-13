@@ -29,8 +29,8 @@ const Profile = () => {
             setLoading(true);
             try {
                 const [profileRes, productsRes] = await Promise.all([
-                    fetch(`http://localhost:5000/api/user/profile-data?email=${encodeURIComponent(user.email)}`),
-                    fetch('http://localhost:5000/api/products')
+                    fetch(`http://localhost:5130/api/user/profile-data?email=${encodeURIComponent(user.email)}`),
+                    fetch('http://localhost:5130/api/products')
                 ]);
                 const profileData = await profileRes.json();
                 const allProducts: Product[] = await productsRes.json();
@@ -52,7 +52,7 @@ const Profile = () => {
         e.preventDefault();
         setMessage('');
         try {
-            const res = await fetch(`http://localhost:5000/api/user/profile`, {
+            const res = await fetch(`http://localhost:5130/api/user/profile`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ email: user?.email, newNickname })

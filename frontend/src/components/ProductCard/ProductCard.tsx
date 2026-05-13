@@ -22,7 +22,7 @@ const ProductCard = ({ product }: ProductCardProps) => {
         }
 
         try {
-            await fetch('http://localhost:5000/api/user/wishlist', {
+            await fetch('http://localhost:5130/api/user/wishlist', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ email: user.email, productId: product.id })

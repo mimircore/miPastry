@@ -26,7 +26,7 @@ const Auth = () => {
         const body = isLogin ? { email, password } : { email, nickname, password };
 
         try {
-            const res = await fetch(`http://localhost:5000${endpoint}`, {
+            const res = await fetch(`http://localhost:5130${endpoint}`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(body)
