@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using MiPastry.Api.Domain;
+using miPastry.Domain;
 
 namespace miPastry.Infrastructure.Data;
 

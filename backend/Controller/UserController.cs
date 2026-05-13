@@ -1,4 +1,4 @@
-using MiPastry.Api.Domain;
+using miPastry.Domain;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 

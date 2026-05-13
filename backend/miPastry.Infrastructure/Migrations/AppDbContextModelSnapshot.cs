@@ -21,7 +21,7 @@ namespace miPastry.Infrastructure.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("MiPastry.Api.Domain.Order", b =>
+            modelBuilder.Entity("miPastry.Domain.Order", b =>
                 {
                     b.Property<string>("Id")
                         .HasColumnType("nvarchar(450)");
@@ -46,7 +46,7 @@ namespace miPastry.Infrastructure.Migrations
                     b.ToTable("Orders");
                 });
 
-            modelBuilder.Entity("MiPastry.Api.Domain.Product", b =>
+            modelBuilder.Entity("miPastry.Domain.Product", b =>
                 {
                     b.Property<string>("Id")
                         .HasColumnType("nvarchar(450)");
@@ -74,7 +74,7 @@ namespace miPastry.Infrastructure.Migrations
                     b.ToTable("Products");
                 });
 
-            modelBuilder.Entity("MiPastry.Api.Domain.User", b =>
+            modelBuilder.Entity("miPastry.Domain.User", b =>
                 {
                     b.Property<int>("Id")
                         .HasColumnType("int");
