@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using MiPastry.Api.Data;
+using miPastry.Infrastructure.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 

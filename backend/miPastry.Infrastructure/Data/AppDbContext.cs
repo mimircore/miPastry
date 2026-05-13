@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using MiPastry.Api.Domain;
 
-namespace MiPastry.Api.Data;
+namespace miPastry.Infrastructure.Data;
 
 public class AppDbContext : DbContext
 {

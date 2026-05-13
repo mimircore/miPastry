@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace MiPastry.Api.Migrations
+namespace miPastry.Infrastructure.Migrations
 {
     /// <inheritdoc />
     public partial class InitialCreate : Migration
