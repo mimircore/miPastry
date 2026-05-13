@@ -1,6 +1,8 @@
 using miPastry.Domain;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using AutoMapper;
+using miPastry.BusinessLogic.DTOs;
 
 namespace MiPastry.Api.Controller
 {
@@ -11,14 +13,21 @@ namespace MiPastry.Api.Controller
         // In-memory storage for users (dem. purp.)
         private static List<User> _users = new();
         public static int nextId = 1;
+        private readonly IMapper _mapper;
 
-        [HttpGet(template: "all")]
-        public IActionResult GetAllUser()
+        public UserController(IMapper mapper)
         {
-            return Ok(_users);
+            _mapper = mapper;
         }
 
-        [HttpGet(template: "{id}")]
+        [HttpGet("all")]
+        public IActionResult GetAllUser()
+        {
+            var userDtos = _mapper.Map<List<UserDto>>(_users);
+            return Ok(userDtos);
+        }
+
+        [HttpGet("{id}")]
         public IActionResult GetUserById(int id)
         {
             var user = _users.FirstOrDefault(u => u.Id == id);
@@ -28,22 +37,27 @@ namespace MiPastry.Api.Controller
                 return NotFound(new { Message = $"User with ID {id} not found" });
             }
 
-            return Ok(user);
+            var userDto = _mapper.Map<UserDto>(user);
+            return Ok(userDto);
         }
 
         [HttpPost]
-        public IActionResult CreateUser([FromBody] User user)
+        public IActionResult CreateUser([FromBody] RegisterDto registerDto)
         {
+            var user = _mapper.Map<User>(registerDto);
+            
             user.Id = nextId++;
             user.CreatedAt = DateTime.UtcNow;
+            user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(registerDto.Password);
 
             _users.Add(user);
 
-            return Created($"/api/users/{user.Id}", user);
+            var userDto = _mapper.Map<UserDto>(user);
+            return Created($"/api/users/{user.Id}", userDto);
         }
 
         [HttpPut("{id}")]
-        public IActionResult UpdateUser(int id, [FromBody] User updatedUser)
+        public IActionResult UpdateUser(int id, [FromBody] UserDto updatedUser)
         {
             var existingUser = _users.FirstOrDefault(u => u.Id == id);
             if (existingUser == null)
@@ -53,8 +67,11 @@ namespace MiPastry.Api.Controller
 
             existingUser.Username = updatedUser.Username;
             existingUser.Email = updatedUser.Email;
+            
+            // Note: Password update would typically be a separate endpoint
 
-            return Ok(existingUser);
+            var userDto = _mapper.Map<UserDto>(existingUser);
+            return Ok(userDto);
         }
 
         [HttpDelete("{id}")]

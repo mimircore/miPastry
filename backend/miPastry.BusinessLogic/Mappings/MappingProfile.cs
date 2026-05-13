@@ -11,5 +11,6 @@ public class MappingProfile : Profile
         CreateMap<User, UserDto>();
         CreateMap<RegisterDto, User>();
         CreateMap<Product, ProductDto>().ReverseMap();
+        CreateMap<Order, OrderDto>().ReverseMap();
     }
 }
