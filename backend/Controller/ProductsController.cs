@@ -7,6 +7,10 @@ namespace MiPastry.Api.Controller
     [ApiController]
     public class ProductsController : ControllerBase
     {
+        // TODO: Здесь нужно произвести рефакторинг:
+        // 1. Удалить _products и использовать IProductService.
+        // 2. Добавить недостающие эндпоинты: POST (создание), PUT (обновление), DELETE (удаление).
+
         // Временные данные, чтобы фронт мог работать, пока что бд не подключена, но подключить надо будет в ближайшее время :t
         private static readonly List<object> _products = new List<object>
         {

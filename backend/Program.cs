@@ -9,6 +9,11 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddAutoMapper(cfg => cfg.AddProfile<miPastry.BusinessLogic.Mappings.MappingProfile>());
 
+// TODO: Зарегистрируй здесь наши новые сервисы для Dependency Injection:
+// builder.Services.AddScoped<IUserService, UserService>();
+// builder.Services.AddScoped<IProductService, ProductService>();
+// builder.Services.AddScoped<IOrderService, OrderService>();
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend",

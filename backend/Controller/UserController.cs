@@ -10,6 +10,11 @@ namespace MiPastry.Api.Controller
     [ApiController]
     public class UserController : ControllerBase
     {
+        // TODO: Здесь нужно произвести рефакторинг:
+        // 1. Удалить статический список _users и перенести логику в UserService.
+        // 2. Внедрить IUserService через конструктор вместо IMapper.
+        // 3. Вызывать методы IUserService внутри эндпоинтов.
+
         // In-memory storage for users (dem. purp.)
         private static List<User> _users = new();
         public static int nextId = 1;
