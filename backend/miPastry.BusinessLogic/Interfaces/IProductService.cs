@@ -1,12 +1,12 @@
 using miPastry.BusinessLogic.DTOs;
-using System.Collections.Generic;
-using System.Threading.Tasks;
 
-namespace miPastry.BusinessLogic.Interfaces
+namespace miPastry.BusinessLogic.Interfaces;
+
+public interface IProductService
 {
-    // TODO: Опиши здесь интерфейс IProductService для полного CRUD операций с продуктами.
-    // Нужно добавить методы: GetAllProductsAsync, GetProductByIdAsync, CreateProductAsync, UpdateProductAsync, DeleteProductAsync.
-    public interface IProductService
-    {
-    }
+    Task<IEnumerable<ProductDto>> GetAllProductsAsync();
+    Task<ProductDto?> GetProductByIdAsync(string id);
+    Task<ProductDto> CreateProductAsync(ProductDto productDto);
+    Task<ProductDto?> UpdateProductAsync(string id, ProductDto productDto);
+    Task<bool> DeleteProductAsync(string id);
 }

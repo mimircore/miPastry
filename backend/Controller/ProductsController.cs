@@ -1,27 +1,61 @@
 using Microsoft.AspNetCore.Mvc;
-using System.Collections.Generic;
+using miPastry.BusinessLogic.DTOs;
+using miPastry.BusinessLogic.Interfaces;
 
-namespace MiPastry.Api.Controller
+namespace MiPastry.Api.Controller;
+
+[Route("api/[controller]")]
+[ApiController]
+public class ProductsController : ControllerBase
 {
-    [Route("api/[controller]")]
-    [ApiController]
-    public class ProductsController : ControllerBase
+    private readonly IProductService _productService;
+
+    public ProductsController(IProductService productService)
     {
-        // TODO: Здесь нужно произвести рефакторинг:
-        // 1. Удалить _products и использовать IProductService.
-        // 2. Добавить недостающие эндпоинты: POST (создание), PUT (обновление), DELETE (удаление).
+        _productService = productService;
+    }
 
-        // Временные данные, чтобы фронт мог работать, пока что бд не подключена, но подключить надо будет в ближайшее время :t
-        private static readonly List<object> _products = new List<object>
-        {
-            new { Id = 1, Name = "Strawberry Tart", Price = 6.00, Category = "Tarts", Image = "https://images.unsplash.com/photo-1519869325930-281384150729?auto=format&fit=crop&q=80&w=600", Likes = 85 },
-            new { Id = 2, Name = "Chocolate Cake", Price = 8.50, Category = "Cakes", Image = "https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&q=80&w=600", Likes = 210 },
-        };
+    [HttpGet]
+    public async Task<IActionResult> GetAllProducts()
+    {
+        var products = await _productService.GetAllProductsAsync();
+        return Ok(products);
+    }
 
-        [HttpGet]
-        public IActionResult GetProducts()
-        {
-            return Ok(_products);
-        }
+    [HttpGet("{id}")]
+    public async Task<IActionResult> GetProductById(string id)
+    {
+        var product = await _productService.GetProductByIdAsync(id);
+        if (product is null)
+            return NotFound(new { Message = $"Product with ID {id} not found" });
+
+        return Ok(product);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> CreateProduct([FromBody] ProductDto productDto)
+    {
+        var created = await _productService.CreateProductAsync(productDto);
+        return Created($"/api/products/{created.Id}", created);
+    }
+
+    [HttpPut("{id}")]
+    public async Task<IActionResult> UpdateProduct(string id, [FromBody] ProductDto productDto)
+    {
+        var updated = await _productService.UpdateProductAsync(id, productDto);
+        if (updated is null)
+            return NotFound(new { Message = $"Product with ID {id} not found" });
+
+        return Ok(updated);
+    }
+
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> DeleteProduct(string id)
+    {
+        var deleted = await _productService.DeleteProductAsync(id);
+        if (!deleted)
+            return NotFound(new { Message = $"Product with ID {id} not found" });
+
+        return NoContent();
     }
 }

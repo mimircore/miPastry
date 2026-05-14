@@ -1,11 +1,12 @@
 using miPastry.BusinessLogic.DTOs;
-using System.Collections.Generic;
-using System.Threading.Tasks;
 
-namespace miPastry.BusinessLogic.Interfaces
+namespace miPastry.BusinessLogic.Interfaces;
+
+public interface IOrderService
 {
-    // TODO: Опиши здесь интерфейс IOrderService для CRUD операций с заказами.
-    public interface IOrderService
-    {
-    }
+    Task<IEnumerable<OrderDto>> GetAllOrdersAsync();
+    Task<OrderDto?> GetOrderByIdAsync(string id);
+    Task<IEnumerable<OrderDto>> GetOrdersByUserEmailAsync(string email);
+    Task<OrderDto> CreateOrderAsync(OrderDto orderDto);
+    Task<bool> DeleteOrderAsync(string id);
 }

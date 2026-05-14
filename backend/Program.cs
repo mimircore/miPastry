@@ -1,5 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using miPastry.Infrastructure.Data;
+using miPastry.BusinessLogic.Interfaces;
+using miPastry.BusinessLogic.Services;
+using miPastry.BusinessLogic.Mappings;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -7,12 +10,11 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
-builder.Services.AddAutoMapper(cfg => cfg.AddProfile<miPastry.BusinessLogic.Mappings.MappingProfile>());
+builder.Services.AddAutoMapper(cfg => cfg.AddProfile<MappingProfile>());
 
-// TODO: Зарегистрируй здесь наши новые сервисы для Dependency Injection:
-// builder.Services.AddScoped<IUserService, UserService>();
-// builder.Services.AddScoped<IProductService, ProductService>();
-// builder.Services.AddScoped<IOrderService, OrderService>();
+builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<IProductService, ProductService>();
+builder.Services.AddScoped<IOrderService, OrderService>();
 
 builder.Services.AddCors(options =>
 {
