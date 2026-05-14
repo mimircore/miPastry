@@ -1,5 +1,8 @@
 using Microsoft.EntityFrameworkCore;
-using MiPastry.Api.Data;
+using miPastry.Infrastructure.Data;
+using miPastry.BusinessLogic.Interfaces;
+using miPastry.BusinessLogic.Services;
+using miPastry.BusinessLogic.Mappings;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -7,6 +10,22 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+builder.Services.AddAutoMapper(cfg => cfg.AddProfile<MappingProfile>());
+
+builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<IProductService, ProductService>();
+builder.Services.AddScoped<IOrderService, OrderService>();
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowFrontend",
+        policy =>
+        {
+            policy.WithOrigins("http://localhost:5173", "http://localhost:5174", "http://localhost:5175")
+                  .AllowAnyHeader()
+                  .AllowAnyMethod();
+        });
+});
 
 // Configure Entity Framework Core with SQL Server
 builder.Services.AddDbContext<AppDbContext>(options =>
@@ -20,6 +39,8 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
+
+app.UseCors("AllowFrontend");
 
 app.UseHttpsRedirection();
 app.UseAuthorization();

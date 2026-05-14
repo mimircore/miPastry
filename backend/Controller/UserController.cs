@@ -1,75 +1,61 @@
-using MiPastry.Api.Domain;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using miPastry.BusinessLogic.DTOs;
+using miPastry.BusinessLogic.Interfaces;
 
-namespace MiPastry.Api.Controller
+namespace MiPastry.Api.Controller;
+
+[Route("api/[controller]")]
+[ApiController]
+public class UserController : ControllerBase
 {
-    [Route("api/[controller]")]
-    [ApiController]
-    public class UserController : ControllerBase
+    private readonly IUserService _userService;
+
+    public UserController(IUserService userService)
     {
-        // In-memory storage for users (dem. purp.)
-        private static List<User> _users = new();
-        public static int nextId = 1;
+        _userService = userService;
+    }
 
-        [HttpGet(template: "all")]
-        public IActionResult GetAllUser()
-        {
-            return Ok(_users);
-        }
+    [HttpGet("all")]
+    public async Task<IActionResult> GetAllUsers()
+    {
+        var users = await _userService.GetAllUsersAsync();
+        return Ok(users);
+    }
 
-        [HttpGet(template: "{id}")]
-        public IActionResult GetUserById(int id)
-        {
-            var user = _users.FirstOrDefault(u => u.Id == id);
+    [HttpGet("{id:int}")]
+    public async Task<IActionResult> GetUserById(int id)
+    {
+        var user = await _userService.GetUserByIdAsync(id);
+        if (user is null)
+            return NotFound(new { Message = $"User with ID {id} not found" });
 
-            if (user == null)
-            {
-                return NotFound(new { Message = $"User with ID {id} not found" });
-            }
+        return Ok(user);
+    }
 
-            return Ok(user);
-        }
+    [HttpPost]
+    public async Task<IActionResult> CreateUser([FromBody] RegisterDto registerDto)
+    {
+        var userDto = await _userService.CreateUserAsync(registerDto);
+        return Created($"/api/user/{userDto.Id}", userDto);
+    }
 
-        [HttpPost]
-        public IActionResult CreateUser([FromBody] User user)
-        {
-            user.Id = nextId++;
-            user.CreatedAt = DateTime.UtcNow;
+    [HttpPut("{id:int}")]
+    public async Task<IActionResult> UpdateUser(int id, [FromBody] UserDto updatedUser)
+    {
+        var userDto = await _userService.UpdateUserAsync(id, updatedUser);
+        if (userDto is null)
+            return NotFound(new { Message = $"User with ID {id} not found" });
 
-            _users.Add(user);
+        return Ok(userDto);
+    }
 
-            return Created($"/api/users/{user.Id}", user);
-        }
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> DeleteUser(int id)
+    {
+        var deleted = await _userService.DeleteUserAsync(id);
+        if (!deleted)
+            return NotFound(new { Message = $"User with ID {id} not found" });
 
-        [HttpPut("{id}")]
-        public IActionResult UpdateUser(int id, [FromBody] User updatedUser)
-        {
-            var existingUser = _users.FirstOrDefault(u => u.Id == id);
-            if (existingUser == null)
-            {
-                return NotFound(new { Message = $"User with ID {id} not found" });
-            }
-
-            existingUser.Username = updatedUser.Username;
-            existingUser.Email = updatedUser.Email;
-
-            return Ok(existingUser);
-        }
-
-        [HttpDelete("{id}")]
-        public IActionResult DeleteUser(int id)
-        {
-            var user = _users.FirstOrDefault(u => u.Id == id);
-
-            if (user == null)
-            {
-                return NotFound(new { Message = $"User with ID {id} not found" });
-            }
-
-            _users.Remove(user);
-
-            return NoContent();
-        }
+        return NoContent();
     }
 }

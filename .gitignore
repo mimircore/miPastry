@@ -1,12 +1,13 @@
-# Visual Studio
+# Visual Studio & VS Code
 .vs/
+.vscode/
 *.user
 *.userosscache
 *.sln.docstates
 
 # .NET
-backend/bin/
-backend/obj/
+**/bin/
+**/obj/
 *.log
 
 # React / Node
@@ -24,6 +25,3 @@ npm-debug.log*
 ehthumbs.db
 Thumbs.db
 
-# Build output
-backend/bin/
-backend/obj/

@@ -1,0 +1,30 @@
+.filter-buttons-wrapper {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 40px;
+}
+
+.filter-btn {
+    padding: 10px 24px;
+    border-radius: 30px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    transform: translateY(0);
+}
+
+.filter-btn:not(.active):hover {
+    transform: translateY(-2px);
+}
+
+.filter-btn.active {
+    background-color: var(--accent-primary);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(193, 122, 74, 0.3);
+}
+
+.filter-btn:not(.active) {
+    background-color: var(--bg-card);
+    color: var(--text-muted);
+    box-shadow: 0 2px 8px rgba(107, 68, 35, 0.05);
+}
