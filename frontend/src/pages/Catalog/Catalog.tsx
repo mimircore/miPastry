@@ -2,39 +2,39 @@ import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import ProductList from '../../components/ProductList/ProductList';
 import FilterButtons from '../../components/FilterButtons/FilterButtons';
-import type { Product } from '../../context/CartContext';
+import type { ProductDto } from '../../api/types';
+import { api } from '../../api/client';
 import './Catalog.css';
 
 const Catalog = () => {
     const [searchParams] = useSearchParams();
     const initialSearch = searchParams.get('search') || '';
 
-    const [products, setProducts] = useState<Product[]>([]);
+    const [products, setProducts] = useState<ProductDto[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [activeCategory, setActiveCategory] = useState('All');
 
     useEffect(() => {
-        fetch('http://localhost:5130/api/products')
-            .then(res => {
-                if (!res.ok) throw new Error('Ошибка сервера при загрузке продуктов');
-                return res.json();
-            })
-            .then((data: Product[]) => {
+        api.getProducts()
+            .then(data => {
                 setProducts(data);
                 setLoading(false);
             })
             .catch(err => {
                 console.error('Error fetching catalog', err);
-                setError(err.message || 'Ошибка сети');
+                setError(err.message || 'Network error');
                 setLoading(false);
             });
     }, []);
 
-    const categories = Array.from(new Set(products.map(p => p.category)));
+    const categories = Array.from(
+        new Set(products.map(p => p.category?.name).filter((n): n is string => Boolean(n)))
+    );
 
     const filteredProducts = products.filter(p => {
-        const matchesCategory = activeCategory === 'All' || p.category === activeCategory;
+        const matchesCategory =
+            activeCategory === 'All' || p.category?.name === activeCategory;
         const matchesSearch = p.name.toLowerCase().includes(initialSearch.toLowerCase());
         return matchesCategory && matchesSearch;
     });

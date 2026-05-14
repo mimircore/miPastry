@@ -1,68 +1,57 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { User as UserIcon, Heart, Package } from 'lucide-react';
 import ProductCard from '../../components/ProductCard/ProductCard';
-import type { Product } from '../../context/CartContext';
+import type { OrderDto, ProductDto } from '../../api/types';
+import { api } from '../../api/client';
+import { getWishlist } from '../../utils/wishlist';
 import './Profile.css';
-
-interface Order {
-    id: string;
-    items: { name: string; quantity: number; price: number; image?: string }[];
-    total: number;
-    date: string;
-}
 
 const Profile = () => {
     const { user, login } = useAuth();
-    const [newNickname, setNewNickname] = useState(user?.nickname || '');
+    const [newUsername, setNewUsername] = useState(user?.username ?? '');
     const [message, setMessage] = useState('');
     const [activeTab, setActiveTab] = useState<'profile' | 'wishlist' | 'orders'>('profile');
 
-    const [wishlistProducts, setWishlistProducts] = useState<Product[]>([]);
-    const [orders, setOrders] = useState<Order[]>([]);
+    const [wishlistProducts, setWishlistProducts] = useState<ProductDto[]>([]);
+    const [orders, setOrders] = useState<OrderDto[]>([]);
     const [loading, setLoading] = useState(false);
 
-    useEffect(() => {
+    const fetchProfileData = useCallback(async () => {
         if (!user) return;
+        setLoading(true);
+        try {
+            const [allProducts, userOrders] = await Promise.all([
+                api.getProducts(),
+                api.getOrdersByUser(user.id),
+            ]);
 
-        const fetchProfileData = async () => {
-            setLoading(true);
-            try {
-                const [profileRes, productsRes] = await Promise.all([
-                    fetch(`http://localhost:5130/api/user/profile-data?email=${encodeURIComponent(user.email)}`),
-                    fetch('http://localhost:5130/api/products')
-                ]);
-                const profileData = await profileRes.json();
-                const allProducts: Product[] = await productsRes.json();
+            const wishlistIds = new Set(getWishlist(user.email));
+            setWishlistProducts(allProducts.filter(p => wishlistIds.has(p.id)));
+            setOrders(userOrders);
+        } catch (err) {
+            console.error('Error fetching profile data', err);
+        } finally {
+            setLoading(false);
+        }
+    }, [user]);
 
-                const wishlisted = allProducts.filter(p => profileData.wishlist?.includes(p.id));
-                setWishlistProducts(wishlisted);
-                setOrders(profileData.orders || []);
-            } catch (err) {
-                console.error('Error fetching profile data', err);
-            } finally {
-                setLoading(false);
-            }
-        };
-
+    useEffect(() => {
         fetchProfileData();
-    }, [user, activeTab]);
+    }, [fetchProfileData, activeTab]);
 
-    const handleUpdateNickname = async (e: React.FormEvent) => {
+    const handleUpdateUsername = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (!user) return;
         setMessage('');
         try {
-            const res = await fetch(`http://localhost:5130/api/user/profile`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email: user?.email, newNickname })
+            const updated = await api.updateUser(user.id, {
+                email: user.email,
+                username: newUsername,
+                role: user.role,
             });
-
-            const data = await res.json();
-            if (!res.ok) throw new Error(data.error || 'Failed to update');
-
-            login({ ...user!, nickname: data.nickname });
-            setMessage('Nickname updated successfully!');
+            login(updated);
+            setMessage('Profile updated successfully!');
         } catch (err) {
             setMessage((err as Error).message);
         }
@@ -115,7 +104,7 @@ const Profile = () => {
                         <UserIcon size={50} color="var(--text-main)" />
                     </div>
                     <div>
-                        <h1 className="profile-username">{user.nickname || user.email.split('@')[0]}</h1>
+                        <h1 className="profile-username">{user.username || user.email.split('@')[0]}</h1>
                         <p className="profile-email">{user.email}</p>
                     </div>
                 </div>
@@ -135,15 +124,15 @@ const Profile = () => {
                 {activeTab === 'profile' && (
                     <div className="profile-section-card">
                         <h2 style={{ marginBottom: '25px' }}>Account Settings</h2>
-                        <form onSubmit={handleUpdateNickname}>
+                        <form onSubmit={handleUpdateUsername}>
                             <div style={{ marginBottom: '20px' }}>
-                                <label style={{ display: 'block', marginBottom: '8px', fontWeight: 600 }}>Nickname</label>
+                                <label style={{ display: 'block', marginBottom: '8px', fontWeight: 600 }}>Username</label>
                                 <input
                                     type="text"
                                     className="form-input"
-                                    value={newNickname}
-                                    onChange={e => setNewNickname(e.target.value)}
-                                    placeholder="Enter your new nickname"
+                                    value={newUsername}
+                                    onChange={e => setNewUsername(e.target.value)}
+                                    placeholder="Enter your new username"
                                     required
                                 />
                             </div>
@@ -199,27 +188,23 @@ const Profile = () => {
                                     <div key={order.id} className="order-card">
                                         <div className="order-header">
                                             <div>
-                                                <span style={{ fontWeight: 700, fontSize: '1.1rem' }}>Order #{order.id.slice(-6)}</span>
+                                                <span style={{ fontWeight: 700, fontSize: '1.1rem' }}>Order #{String(order.id).padStart(6, '0')}</span>
                                                 <span style={{ marginLeft: '15px', color: 'var(--text-muted)', fontSize: '0.9rem' }}>
-                                                    {new Date(order.date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
+                                                    {new Date(order.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
                                                 </span>
                                             </div>
                                             <span className="order-total">${order.total.toFixed(2)}</span>
                                         </div>
                                         <div className="order-item-list">
                                             {order.items.map((item, idx) => (
-                                                <div key={idx} className="order-item" style={{ borderBottom: idx !== order.items.length - 1 ? '1px solid rgba(141, 110, 99, 0.08)' : 'none' }}>
-                                                    {item.image ? (
-                                                        <img src={item.image} alt={item.name} className="order-item-img" onError={e => { e.currentTarget.src = 'https://images.unsplash.com/photo-1551106652-a5bcf4b29ce6?auto=format&fit=crop&q=80&w=100'; }} />
-                                                    ) : (
-                                                        <div className="order-item-placeholder"></div>
-                                                    )}
+                                                <div key={item.id} className="order-item" style={{ borderBottom: idx !== order.items.length - 1 ? '1px solid rgba(141, 110, 99, 0.08)' : 'none' }}>
+                                                    <div className="order-item-placeholder"></div>
                                                     <div style={{ flex: 1 }}>
-                                                        <div style={{ fontWeight: 600, color: 'var(--text-main)', fontSize: '0.95rem' }}>{item.name}</div>
+                                                        <div style={{ fontWeight: 600, color: 'var(--text-main)', fontSize: '0.95rem' }}>{item.product.name}</div>
                                                         <div style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>Qty: {item.quantity}</div>
                                                     </div>
                                                     <div style={{ fontWeight: 600, color: 'var(--accent-primary)' }}>
-                                                        ${(item.price * item.quantity).toFixed(2)}
+                                                        ${(item.unitPrice * item.quantity).toFixed(2)}
                                                     </div>
                                                 </div>
                                             ))}

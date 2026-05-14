@@ -4,7 +4,8 @@ import { Trash2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import ProductList from '../../components/ProductList/ProductList';
-import type { Product } from '../../context/CartContext';
+import type { ProductDto } from '../../api/types';
+import { api } from '../../api/client';
 import './Cart.css';
 
 const Cart = () => {
@@ -12,13 +13,12 @@ const Cart = () => {
     const { user } = useAuth();
     const navigate = useNavigate();
     const [showPaymentModal, setShowPaymentModal] = useState(false);
-    const [similarProducts, setSimilarProducts] = useState<Product[]>([]);
+    const [similarProducts, setSimilarProducts] = useState<ProductDto[]>([]);
 
     useEffect(() => {
-        fetch('http://localhost:5130/api/products')
-            .then(res => res.json())
-            .then((data: Product[]) => {
-                const sorted = data.sort((a, b) => b.likes - a.likes).slice(0, 4);
+        api.getProducts()
+            .then(data => {
+                const sorted = [...data].sort((a, b) => b.likes - a.likes).slice(0, 4);
                 setSimilarProducts(sorted);
             })
             .catch(err => console.error('Error fetching similar products', err));
@@ -29,6 +29,22 @@ const Cart = () => {
             navigate('/auth');
         } else {
             setShowPaymentModal(true);
+        }
+    };
+
+    const placeOrder = async (paymentLabel: string) => {
+        if (!user) return;
+        try {
+            await api.createOrder({
+                userId: user.id,
+                items: items.map(it => ({ productId: it.id, quantity: it.quantity })),
+            });
+            alert(`${paymentLabel} Order placed successfully!`);
+            clearCart();
+            setShowPaymentModal(false);
+        } catch (err) {
+            console.error(err);
+            alert(`Failed to place order: ${(err as Error).message}`);
         }
     };
 
@@ -64,9 +80,9 @@ const Cart = () => {
                             <div className="cart-item-list">
                                 {items.map(item => (
                                     <div key={item.id} className="cart-item-card">
-                                        <img 
-                                            src={item.image} 
-                                            alt={item.name} 
+                                        <img
+                                            src={item.image}
+                                            alt={item.name}
                                             className="cart-item-img"
                                             onError={e => { e.currentTarget.src = 'https://images.unsplash.com/photo-1551106652-a5bcf4b29ce6?auto=format&fit=crop&q=80&w=200'; }}
                                         />
@@ -127,32 +143,10 @@ const Cart = () => {
                         <div className="payment-modal-content">
                             <h2 style={{ marginBottom: '20px' }}>Select Payment Method</h2>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
-                                <button className="btn-primary" onClick={async () => {
-                                    try {
-                                        await fetch('http://localhost:5130/api/user/orders', {
-                                            method: 'POST',
-                                            headers: { 'Content-Type': 'application/json' },
-                                            body: JSON.stringify({ email: user?.email, items, total: totalPrice + 5, date: new Date().toISOString() })
-                                        });
-                                        alert('Card payment processed! Order saved.');
-                                        clearCart();
-                                        setShowPaymentModal(false);
-                                    } catch (e) { console.error(e) }
-                                }}>
+                                <button className="btn-primary" onClick={() => placeOrder('Card payment processed!')}>
                                     Pay with Card
                                 </button>
-                                <button className="btn-primary" style={{ backgroundColor: 'var(--text-main)' }} onClick={async () => {
-                                    try {
-                                        await fetch('http://localhost:5130/api/user/orders', {
-                                            method: 'POST',
-                                            headers: { 'Content-Type': 'application/json' },
-                                            body: JSON.stringify({ email: user?.email, items, total: totalPrice + 5, date: new Date().toISOString() })
-                                        });
-                                        alert('Please proceed to our location to pay with cash. Order saved locally.');
-                                        clearCart();
-                                        setShowPaymentModal(false);
-                                    } catch (e) { console.error(e) }
-                                }}>
+                                <button className="btn-primary" style={{ backgroundColor: 'var(--text-main)' }} onClick={() => placeOrder('Please proceed to our location to pay with cash.')}>
                                     Pay with Cash
                                 </button>
                                 <button style={{ marginTop: '10px', textDecoration: 'underline', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)' }} onClick={() => setShowPaymentModal(false)}>

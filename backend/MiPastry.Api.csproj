@@ -9,24 +9,22 @@
   <!-- Exclude sub-project folders so their files are compiled only by their own projects -->
   <ItemGroup>
     <Compile Remove="miPastry.Domain\**" />
+    <Compile Remove="miPastry.Model\**" />
     <Compile Remove="miPastry.BusinessLogic\**" />
-    <Compile Remove="miPastry.Infrastructure\**" />
+    <Compile Remove="miPastry.DataAccess\**" />
     <EmbeddedResource Remove="miPastry.Domain\**" />
+    <EmbeddedResource Remove="miPastry.Model\**" />
     <EmbeddedResource Remove="miPastry.BusinessLogic\**" />
-    <EmbeddedResource Remove="miPastry.Infrastructure\**" />
+    <EmbeddedResource Remove="miPastry.DataAccess\**" />
     <None Remove="miPastry.Domain\**" />
+    <None Remove="miPastry.Model\**" />
     <None Remove="miPastry.BusinessLogic\**" />
-    <None Remove="miPastry.Infrastructure\**" />
+    <None Remove="miPastry.DataAccess\**" />
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="BCrypt.Net-Next" Version="4.2.0" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="8.0.26" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.*">
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-      <PrivateAssets>all</PrivateAssets>
-    </PackageReference>
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="8.0.*">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
@@ -34,9 +32,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="miPastry.Model\miPastry.Model.csproj" />
     <ProjectReference Include="miPastry.BusinessLogic\miPastry.BusinessLogic.csproj" />
-    <ProjectReference Include="miPastry.Infrastructure\miPastry.Infrastructure.csproj" />
+    <ProjectReference Include="miPastry.DataAccess\miPastry.DataAccess.csproj" />
   </ItemGroup>
 
 </Project>
-

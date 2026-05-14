@@ -1,66 +1,63 @@
 using AutoMapper;
-using Microsoft.EntityFrameworkCore;
-using miPastry.BusinessLogic.DTOs;
+using miPastry.Model.User;
 using miPastry.BusinessLogic.Interfaces;
-using miPastry.Domain;
-using miPastry.Infrastructure.Data;
+using miPastry.Domain.Entities;
+using miPastry.DataAccess.Repositories;
 
 namespace miPastry.BusinessLogic.Services;
 
 public class UserService : IUserService
 {
-    private readonly AppDbContext _db;
+    private readonly IRepository<User> _repo;
     private readonly IMapper _mapper;
 
-    public UserService(AppDbContext db, IMapper mapper)
+    public UserService(IRepository<User> repo, IMapper mapper)
     {
-        _db = db;
+        _repo = repo;
         _mapper = mapper;
     }
 
-    public async Task<IEnumerable<UserDto>> GetAllUsersAsync()
+    public async Task<IEnumerable<UserDto>> GetAllAsync(CancellationToken ct = default)
     {
-        var users = await _db.Users.ToListAsync();
+        var users = await _repo.GetAllAsync(ct: ct);
         return _mapper.Map<IEnumerable<UserDto>>(users);
     }
 
-    public async Task<UserDto?> GetUserByIdAsync(int id)
+    public async Task<UserDto?> GetByIdAsync(int id, CancellationToken ct = default)
     {
-        var user = await _db.Users.FindAsync(id);
-        return user is null ? null : _mapper.Map<UserDto>(user);
+        var entity = await _repo.GetByIdAsync(id, ct: ct);
+        return entity is null ? null : _mapper.Map<UserDto>(entity);
     }
 
-    public async Task<UserDto> CreateUserAsync(RegisterDto registerDto)
+    public async Task<UserDto> CreateAsync(CreateUserDto dto, CancellationToken ct = default)
     {
-        var user = _mapper.Map<User>(registerDto);
-        user.CreatedAt = DateTime.UtcNow;
-        user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(registerDto.Password);
+        var entity = _mapper.Map<User>(dto);
+        entity.PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.Password);
+        entity.CreatedAt = DateTime.UtcNow;
 
-        _db.Users.Add(user);
-        await _db.SaveChangesAsync();
-
-        return _mapper.Map<UserDto>(user);
+        await _repo.AddAsync(entity, ct);
+        await _repo.SaveChangesAsync(ct);
+        return _mapper.Map<UserDto>(entity);
     }
 
-    public async Task<UserDto?> UpdateUserAsync(int id, UserDto updatedUser)
+    public async Task<UserDto?> UpdateAsync(int id, UpdateUserDto dto, CancellationToken ct = default)
     {
-        var user = await _db.Users.FindAsync(id);
-        if (user is null) return null;
+        var entity = await _repo.GetByIdAsync(id, ct: ct);
+        if (entity is null) return null;
 
-        user.Username = updatedUser.Username;
-        user.Email = updatedUser.Email;
-
-        await _db.SaveChangesAsync();
-        return _mapper.Map<UserDto>(user);
+        _mapper.Map(dto, entity);
+        _repo.Update(entity);
+        await _repo.SaveChangesAsync(ct);
+        return _mapper.Map<UserDto>(entity);
     }
 
-    public async Task<bool> DeleteUserAsync(int id)
+    public async Task<bool> DeleteAsync(int id, CancellationToken ct = default)
     {
-        var user = await _db.Users.FindAsync(id);
-        if (user is null) return false;
+        var entity = await _repo.GetByIdAsync(id, ct: ct);
+        if (entity is null) return false;
 
-        _db.Users.Remove(user);
-        await _db.SaveChangesAsync();
+        _repo.Remove(entity);
+        await _repo.SaveChangesAsync(ct);
         return true;
     }
 }

@@ -14,7 +14,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\miPastry.Domain\miPastry.Domain.csproj" />
-    <ProjectReference Include="..\miPastry.Infrastructure\miPastry.Infrastructure.csproj" />
+    <ProjectReference Include="..\miPastry.Model\miPastry.Model.csproj" />
+    <ProjectReference Include="..\miPastry.DataAccess\miPastry.DataAccess.csproj" />
   </ItemGroup>
 
 </Project>

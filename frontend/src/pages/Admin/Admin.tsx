@@ -2,34 +2,44 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { Navigate } from 'react-router-dom';
 import { Pencil, Trash2, Plus, X, Check } from 'lucide-react';
-import type { Product } from '../../context/CartContext';
+import type { CategoryDto, ProductDto } from '../../api/types';
+import { api } from '../../api/client';
 import './Admin.css';
 
-type EditingProduct = Product & { _editing?: boolean };
-
-const CATEGORIES = ['Cakes', 'Macarons', 'Pastries', 'Tarts'];
+interface EditDraft {
+    name: string;
+    price: number;
+    image: string;
+    categoryId: number;
+}
 
 const Admin = () => {
     const { user } = useAuth();
-    const [products, setProducts] = useState<EditingProduct[]>([]);
+    const [products, setProducts] = useState<ProductDto[]>([]);
+    const [categories, setCategories] = useState<CategoryDto[]>([]);
     const [loading, setLoading] = useState(true);
-    const [editId, setEditId] = useState<string | null>(null);
-    const [editData, setEditData] = useState<Partial<Product>>({});
+    const [editId, setEditId] = useState<number | null>(null);
+    const [editData, setEditData] = useState<EditDraft>({ name: '', price: 0, image: '', categoryId: 0 });
     const [message, setMessage] = useState('');
     const [showAdd, setShowAdd] = useState(false);
 
     const [addName, setAddName] = useState('');
     const [addPrice, setAddPrice] = useState('');
-    const [addCategory, setAddCategory] = useState('Cakes');
+    const [addCategoryId, setAddCategoryId] = useState<number | ''>('');
     const [addImage, setAddImage] = useState('');
 
-
-    const fetchProducts = async () => {
+    const fetchAll = async () => {
         setLoading(true);
         try {
-            const res = await fetch('http://localhost:5130/api/products');
-            const data = await res.json();
-            setProducts(data);
+            const [prodList, catList] = await Promise.all([
+                api.getProducts(),
+                api.getCategories(),
+            ]);
+            setProducts(prodList);
+            setCategories(catList);
+            if (catList.length > 0 && addCategoryId === '') {
+                setAddCategoryId(catList[0].id);
+            }
         } catch (e) {
             console.error(e);
         } finally {
@@ -37,14 +47,17 @@ const Admin = () => {
         }
     };
 
-    useEffect(() => { fetchProducts(); }, []);
+    useEffect(() => {
+        fetchAll();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     const flash = (msg: string) => { setMessage(msg); setTimeout(() => setMessage(''), 3000); };
 
-    const handleDelete = async (id: string) => {
+    const handleDelete = async (id: number) => {
         if (!window.confirm('Delete this product?')) return;
         try {
-            await fetch(`http://localhost:5130/api/products/${id}`, { method: 'DELETE' });
+            await api.deleteProduct(id);
             setProducts(prev => prev.filter(p => p.id !== id));
             flash('Product deleted.');
         } catch {
@@ -52,20 +65,29 @@ const Admin = () => {
         }
     };
 
-    const startEdit = (product: Product) => {
+    const startEdit = (product: ProductDto) => {
         setEditId(product.id);
-        setEditData({ name: product.name, price: product.price, category: product.category, image: product.image });
+        setEditData({
+            name: product.name,
+            price: product.price,
+            image: product.image,
+            categoryId: product.category?.id ?? categories[0]?.id ?? 0,
+        });
     };
 
-    const saveEdit = async (id: string) => {
+    const saveEdit = async (id: number) => {
+        const original = products.find(p => p.id === id);
+        if (!original) return;
         try {
-            const res = await fetch(`http://localhost:5130/api/products/${id}`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(editData),
+            const updated = await api.updateProduct(id, {
+                name: editData.name,
+                description: original.description,
+                price: editData.price,
+                image: editData.image,
+                categoryId: editData.categoryId,
+                likes: original.likes,
+                ingredientIds: original.ingredients.map(i => i.id),
             });
-            if (!res.ok) throw new Error('Failed to update');
-            const updated = await res.json();
             setProducts(prev => prev.map(p => p.id === id ? updated : p));
             setEditId(null);
             flash('Product updated!');
@@ -78,22 +100,31 @@ const Admin = () => {
 
     const handleAdd = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (addCategoryId === '') {
+            flash('Please pick a category.');
+            return;
+        }
         try {
-            const res = await fetch('http://localhost:5130/api/products', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ name: addName, price: addPrice, category: addCategory, image: addImage }),
+            const created = await api.createProduct({
+                name: addName,
+                price: Number(addPrice),
+                image: addImage,
+                categoryId: Number(addCategoryId),
+                ingredientIds: [],
             });
-            if (!res.ok) throw new Error('Failed to add');
-            const newProd = await res.json();
-            setProducts(prev => [newProd, ...prev]);
-            setAddName(''); setAddPrice(''); setAddImage('');
+            setProducts(prev => [created, ...prev]);
+            setAddName('');
+            setAddPrice('');
+            setAddImage('');
             setShowAdd(false);
             flash('Product added!');
         } catch {
             flash('Failed to add product.');
         }
     };
+
+    const categoryName = (id: number) =>
+        categories.find(c => c.id === id)?.name ?? '—';
 
     return (
         <div className="admin-container">
@@ -129,12 +160,12 @@ const Admin = () => {
                         </div>
                         <div>
                             <label className="admin-form-label">Category</label>
-                            <select className="admin-input" value={addCategory} onChange={e => setAddCategory(e.target.value)}>
-                                {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
+                            <select className="admin-input" value={addCategoryId} onChange={e => setAddCategoryId(Number(e.target.value))}>
+                                {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
                             </select>
                         </div>
                         <div>
-                            <label className="admin-form-label">Image URL (Unsplash)</label>
+                            <label className="admin-form-label">Image URL</label>
                             <input className="admin-input" type="url" value={addImage} onChange={e => setAddImage(e.target.value)} placeholder="https://images.unsplash.com/…" />
                         </div>
                         <div className="admin-form-actions">
@@ -167,7 +198,7 @@ const Admin = () => {
 
                                         <td>
                                             <img
-                                                src={editId === product.id ? (editData.image || product.image) : product.image}
+                                                src={editId === product.id ? editData.image : product.image}
                                                 alt={product.name}
                                                 className="admin-product-img"
                                                 onError={e => { e.currentTarget.src = 'https://images.unsplash.com/photo-1551106652-a5bcf4b29ce6?auto=format&fit=crop&q=80&w=200'; }}
@@ -176,24 +207,24 @@ const Admin = () => {
 
                                         <td>
                                             {editId === product.id ? (
-                                                <input className="admin-input" style={{ width: '200px' }} value={editData.name || ''} onChange={e => setEditData(d => ({ ...d, name: e.target.value }))} />
+                                                <input className="admin-input" style={{ width: '200px' }} value={editData.name} onChange={e => setEditData(d => ({ ...d, name: e.target.value }))} />
                                             ) : <span style={{ fontWeight: 600 }}>{product.name}</span>}
                                         </td>
 
                                         <td>
                                             {editId === product.id ? (
-                                                <input className="admin-input" style={{ width: '90px' }} type="number" step="0.01" min="0" value={editData.price ?? product.price} onChange={e => setEditData(d => ({ ...d, price: Number(e.target.value) }))} />
+                                                <input className="admin-input" style={{ width: '90px' }} type="number" step="0.01" min="0" value={editData.price} onChange={e => setEditData(d => ({ ...d, price: Number(e.target.value) }))} />
                                             ) : <span style={{ color: 'var(--accent-primary)', fontWeight: 700 }}>${product.price.toFixed(2)}</span>}
                                         </td>
 
                                         <td>
                                             {editId === product.id ? (
-                                                <select className="admin-input" style={{ width: '130px' }} value={editData.category || product.category} onChange={e => setEditData(d => ({ ...d, category: e.target.value }))}>
-                                                    {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
+                                                <select className="admin-input" style={{ width: '150px' }} value={editData.categoryId} onChange={e => setEditData(d => ({ ...d, categoryId: Number(e.target.value) }))}>
+                                                    {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
                                                 </select>
                                             ) : (
                                                 <span className="admin-category-badge">
-                                                    {product.category}
+                                                    {product.category?.name ?? categoryName(product.category?.id ?? 0)}
                                                 </span>
                                             )}
                                         </td>
@@ -201,7 +232,7 @@ const Admin = () => {
                                         <td>
                                             {editId === product.id ? (
                                                 <div className="admin-action-group">
-                                                    <input className="admin-input" style={{ width: '180px', fontSize: '0.8rem' }} placeholder="Image URL" value={editData.image || ''} onChange={e => setEditData(d => ({ ...d, image: e.target.value }))} />
+                                                    <input className="admin-input" style={{ width: '180px', fontSize: '0.8rem' }} placeholder="Image URL" value={editData.image} onChange={e => setEditData(d => ({ ...d, image: e.target.value }))} />
                                                     <button onClick={() => saveEdit(product.id)} title="Save" className="admin-action-btn save">
                                                         <Check size={18} />
                                                     </button>

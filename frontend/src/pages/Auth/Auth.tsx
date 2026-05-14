@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
+import { api } from '../../api/client';
 import './Auth.css';
+
 const Auth = () => {
     const [isLogin, setIsLogin] = useState(true);
     const [email, setEmail] = useState('');
-    const [nickname, setNickname] = useState('');
+    const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
     const [error, setError] = useState('');
@@ -22,25 +24,13 @@ const Auth = () => {
             return;
         }
 
-        const endpoint = isLogin ? '/api/auth/login' : '/api/auth/register';
-        const body = isLogin ? { email, password } : { email, nickname, password };
-
         try {
-            const res = await fetch(`http://localhost:5130${endpoint}`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(body)
-            });
+            const user = isLogin
+                ? await api.login(email, password)
+                : await api.register(email, username, password);
 
-            const data = await res.json();
-
-            if (!res.ok) {
-                throw new Error(data.error || 'Authentication failed');
-            }
-
-            login({ email: data.email, nickname: data.nickname, role: data.role });
-            navigate(data.role === 'admin' ? '/admin' : '/profile');
-
+            login(user);
+            navigate(user.role === 'admin' ? '/admin' : '/profile');
         } catch (err) {
             setError((err as Error).message);
         }
@@ -57,11 +47,9 @@ const Auth = () => {
 
                 <form onSubmit={handleSubmit}>
                     <div>
-                        <label style={{ display: 'block', marginBottom: '8px', fontWeight: 600 }}>
-                            {isLogin ? 'Email or Nickname' : 'Email Address'}
-                        </label>
+                        <label style={{ display: 'block', marginBottom: '8px', fontWeight: 600 }}>Email</label>
                         <input
-                            type="text"
+                            type="email"
                             className="form-input"
                             value={email}
                             onChange={e => setEmail(e.target.value)}
@@ -71,12 +59,12 @@ const Auth = () => {
 
                     {!isLogin && (
                         <div>
-                            <label style={{ display: 'block', marginBottom: '8px', fontWeight: 600 }}>Nickname</label>
+                            <label style={{ display: 'block', marginBottom: '8px', fontWeight: 600 }}>Username</label>
                             <input
                                 type="text"
                                 className="form-input"
-                                value={nickname}
-                                onChange={e => setNickname(e.target.value)}
+                                value={username}
+                                onChange={e => setUsername(e.target.value)}
                                 required
                             />
                         </div>
@@ -90,6 +78,7 @@ const Auth = () => {
                             value={password}
                             onChange={e => setPassword(e.target.value)}
                             required
+                            minLength={6}
                         />
                     </div>
 
@@ -112,7 +101,7 @@ const Auth = () => {
                 </form>
 
                 <div style={{ textAlign: 'center', marginTop: '1.5rem', color: 'var(--text-muted)' }}>
-                    {isLogin ? "Don't have an account? " : "Already have an account? "}
+                    {isLogin ? "Don't have an account? " : 'Already have an account? '}
                     <button
                         type="button"
                         onClick={() => { setIsLogin(!isLogin); setError(''); }}

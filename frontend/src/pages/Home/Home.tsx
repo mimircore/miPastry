@@ -1,29 +1,26 @@
 import { useState, useEffect } from 'react';
 import Hero3D from '../../components/Hero3D/Hero3D';
 import ProductList from '../../components/ProductList/ProductList';
-import type { Product } from '../../context/CartContext';
+import type { ProductDto } from '../../api/types';
+import { api } from '../../api/client';
 import { Link } from 'react-router-dom';
 import { Sparkles, Leaf, Heart } from 'lucide-react';
 import './Home.css';
 
 const Home = () => {
-    const [featured, setFeatured] = useState<Product[]>([]);
+    const [featured, setFeatured] = useState<ProductDto[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
-        fetch('http://localhost:5130/api/products')
-            .then(res => {
-                if (!res.ok) throw new Error('Ошибка сервера');
-                return res.json();
-            })
-            .then((data: Product[]) => {
+        api.getProducts()
+            .then(data => {
                 setFeatured(data.slice(0, 4));
                 setLoading(false);
             })
             .catch(err => {
                 console.error('Error fetching products', err);
-                setError(err.message || 'Ошибка сети');
+                setError(err.message || 'Network error');
                 setLoading(false);
             });
     }, []);
@@ -70,9 +67,9 @@ const Home = () => {
                     </div>
 
                     <div className="home-features-grid">
-                        {[{ icon: <Leaf size={32} />, title: "100% Organic", desc: "Using only the finest natural ingredients." },
-                        { icon: <Heart size={32} />, title: "Made with Love", desc: "Handcrafted daily by passionate pastry chefs." },
-                        { icon: <Sparkles size={32} />, title: "Fresh Every Day", desc: "Straight from the oven to your table." }].map((feat, i) => (
+                        {[{ icon: <Leaf size={32} />, title: '100% Organic', desc: 'Using only the finest natural ingredients.' },
+                        { icon: <Heart size={32} />, title: 'Made with Love', desc: 'Handcrafted daily by passionate pastry chefs.' },
+                        { icon: <Sparkles size={32} />, title: 'Fresh Every Day', desc: 'Straight from the oven to your table.' }].map((feat, i) => (
                             <div key={i} className="home-feature-card">
                                 <div className="home-feature-icon">
                                     {feat.icon}

@@ -1,12 +1,12 @@
-using miPastry.BusinessLogic.DTOs;
+using miPastry.Model.User;
 
 namespace miPastry.BusinessLogic.Interfaces;
 
 public interface IUserService
 {
-    Task<IEnumerable<UserDto>> GetAllUsersAsync();
-    Task<UserDto?> GetUserByIdAsync(int id);
-    Task<UserDto> CreateUserAsync(RegisterDto registerDto);
-    Task<UserDto?> UpdateUserAsync(int id, UserDto updatedUser);
-    Task<bool> DeleteUserAsync(int id);
+    Task<IEnumerable<UserDto>> GetAllAsync(CancellationToken ct = default);
+    Task<UserDto?> GetByIdAsync(int id, CancellationToken ct = default);
+    Task<UserDto> CreateAsync(CreateUserDto dto, CancellationToken ct = default);
+    Task<UserDto?> UpdateAsync(int id, UpdateUserDto dto, CancellationToken ct = default);
+    Task<bool> DeleteAsync(int id, CancellationToken ct = default);
 }

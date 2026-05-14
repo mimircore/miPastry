@@ -1,68 +1,101 @@
 using AutoMapper;
 using Microsoft.EntityFrameworkCore;
-using miPastry.BusinessLogic.DTOs;
+using miPastry.Model.Product;
 using miPastry.BusinessLogic.Interfaces;
-using miPastry.Domain;
-using miPastry.Infrastructure.Data;
+using miPastry.Domain.Entities;
+using miPastry.DataAccess.Repositories;
 
 namespace miPastry.BusinessLogic.Services;
 
 public class ProductService : IProductService
 {
-    private readonly AppDbContext _db;
+    private readonly IRepository<Product> _products;
+    private readonly IRepository<Ingredient> _ingredients;
     private readonly IMapper _mapper;
 
-    public ProductService(AppDbContext db, IMapper mapper)
+    public ProductService(
+        IRepository<Product> products,
+        IRepository<Ingredient> ingredients,
+        IMapper mapper)
     {
-        _db = db;
+        _products = products;
+        _ingredients = ingredients;
         _mapper = mapper;
     }
 
-    public async Task<IEnumerable<ProductDto>> GetAllProductsAsync()
+    public async Task<IEnumerable<ProductDto>> GetAllAsync(CancellationToken ct = default)
     {
-        var products = await _db.Products.ToListAsync();
-        return _mapper.Map<IEnumerable<ProductDto>>(products);
+        var items = await _products.GetAllAsync(
+            include: q => q.Include(p => p.Category).Include(p => p.Ingredients),
+            ct: ct);
+        return _mapper.Map<IEnumerable<ProductDto>>(items);
     }
 
-    public async Task<ProductDto?> GetProductByIdAsync(string id)
+    public async Task<ProductDto?> GetByIdAsync(int id, CancellationToken ct = default)
     {
-        var product = await _db.Products.FindAsync(id);
-        return product is null ? null : _mapper.Map<ProductDto>(product);
+        var entity = await _products.GetByIdAsync(
+            id,
+            include: q => q.Include(p => p.Category).Include(p => p.Ingredients),
+            ct: ct);
+        return entity is null ? null : _mapper.Map<ProductDto>(entity);
     }
 
-    public async Task<ProductDto> CreateProductAsync(ProductDto productDto)
+    public async Task<ProductDto> CreateAsync(CreateProductDto dto, CancellationToken ct = default)
     {
-        var product = _mapper.Map<Product>(productDto);
-        product.Id = Guid.NewGuid().ToString();
+        var entity = _mapper.Map<Product>(dto);
 
-        _db.Products.Add(product);
-        await _db.SaveChangesAsync();
+        if (dto.IngredientIds.Count > 0)
+        {
+            var picked = await _ingredients.GetAllAsync(
+                i => dto.IngredientIds.Contains(i.Id), ct: ct);
+            foreach (var i in picked) entity.Ingredients.Add(i);
+        }
 
-        return _mapper.Map<ProductDto>(product);
+        await _products.AddAsync(entity, ct);
+        await _products.SaveChangesAsync(ct);
+
+        var fresh = await _products.GetByIdAsync(
+            entity.Id,
+            include: q => q.Include(p => p.Category).Include(p => p.Ingredients),
+            ct: ct);
+        return _mapper.Map<ProductDto>(fresh!);
     }
 
-    public async Task<ProductDto?> UpdateProductAsync(string id, ProductDto productDto)
+    public async Task<ProductDto?> UpdateAsync(int id, UpdateProductDto dto, CancellationToken ct = default)
     {
-        var product = await _db.Products.FindAsync(id);
-        if (product is null) return null;
+        var entity = await _products.GetByIdAsync(
+            id,
+            include: q => q.Include(p => p.Ingredients),
+            ct: ct);
+        if (entity is null) return null;
 
-        product.Name = productDto.Name;
-        product.Price = productDto.Price;
-        product.Category = productDto.Category;
-        product.Image = productDto.Image;
-        product.Likes = productDto.Likes;
+        _mapper.Map(dto, entity);
 
-        await _db.SaveChangesAsync();
-        return _mapper.Map<ProductDto>(product);
+        entity.Ingredients.Clear();
+        if (dto.IngredientIds.Count > 0)
+        {
+            var picked = await _ingredients.GetAllAsync(
+                i => dto.IngredientIds.Contains(i.Id), ct: ct);
+            foreach (var i in picked) entity.Ingredients.Add(i);
+        }
+
+        _products.Update(entity);
+        await _products.SaveChangesAsync(ct);
+
+        var fresh = await _products.GetByIdAsync(
+            id,
+            include: q => q.Include(p => p.Category).Include(p => p.Ingredients),
+            ct: ct);
+        return _mapper.Map<ProductDto>(fresh!);
     }
 
-    public async Task<bool> DeleteProductAsync(string id)
+    public async Task<bool> DeleteAsync(int id, CancellationToken ct = default)
     {
-        var product = await _db.Products.FindAsync(id);
-        if (product is null) return false;
+        var entity = await _products.GetByIdAsync(id, ct: ct);
+        if (entity is null) return false;
 
-        _db.Products.Remove(product);
-        await _db.SaveChangesAsync();
+        _products.Remove(entity);
+        await _products.SaveChangesAsync(ct);
         return true;
     }
 }

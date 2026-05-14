@@ -1,44 +1,37 @@
 /* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, useState } from 'react';
 import type { ReactNode } from 'react';
-
-type Role = 'user' | 'admin';
-
-interface User {
-    email: string;
-    nickname?: string;
-    role: Role;
-}
+import type { UserDto } from '../api/types';
 
 interface AuthContextType {
-    user: User | null;
-    login: (user: User) => void;
+    user: UserDto | null;
+    login: (user: UserDto) => void;
     logout: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+const STORAGE_KEY = 'mipastry_user';
+
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
-    const [user, setUser] = useState<User | null>(() => {
-        const saved = localStorage.getItem('mipastry_user');
-        if (saved) {
-            try {
-                return JSON.parse(saved);
-            } catch {
-                return null;
-            }
+    const [user, setUser] = useState<UserDto | null>(() => {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (!saved) return null;
+        try {
+            return JSON.parse(saved) as UserDto;
+        } catch {
+            return null;
         }
-        return null;
     });
 
-    const login = (userData: User) => {
+    const login = (userData: UserDto) => {
         setUser(userData);
-        localStorage.setItem('mipastry_user', JSON.stringify(userData));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(userData));
     };
 
     const logout = () => {
         setUser(null);
-        localStorage.removeItem('mipastry_user');
+        localStorage.removeItem(STORAGE_KEY);
     };
 
     return (

@@ -1,61 +1,47 @@
 using Microsoft.AspNetCore.Mvc;
-using miPastry.BusinessLogic.DTOs;
+using miPastry.Model.Product;
 using miPastry.BusinessLogic.Interfaces;
 
 namespace MiPastry.Api.Controller;
 
-[Route("api/[controller]")]
 [ApiController]
+[Route("api/[controller]")]
 public class ProductsController : ControllerBase
 {
-    private readonly IProductService _productService;
-
-    public ProductsController(IProductService productService)
-    {
-        _productService = productService;
-    }
+    private readonly IProductService _service;
+    public ProductsController(IProductService service) => _service = service;
 
     [HttpGet]
-    public async Task<IActionResult> GetAllProducts()
-    {
-        var products = await _productService.GetAllProductsAsync();
-        return Ok(products);
-    }
+    public async Task<IActionResult> GetAll(CancellationToken ct) =>
+        Ok(await _service.GetAllAsync(ct));
 
-    [HttpGet("{id}")]
-    public async Task<IActionResult> GetProductById(string id)
+    [HttpGet("{id:int}")]
+    public async Task<IActionResult> GetById(int id, CancellationToken ct)
     {
-        var product = await _productService.GetProductByIdAsync(id);
-        if (product is null)
-            return NotFound(new { Message = $"Product with ID {id} not found" });
-
-        return Ok(product);
+        var dto = await _service.GetByIdAsync(id, ct);
+        return dto is null ? NotFound(new { Message = $"Product {id} not found" }) : Ok(dto);
     }
 
     [HttpPost]
-    public async Task<IActionResult> CreateProduct([FromBody] ProductDto productDto)
+    public async Task<IActionResult> Create([FromBody] CreateProductDto dto, CancellationToken ct)
     {
-        var created = await _productService.CreateProductAsync(productDto);
-        return Created($"/api/products/{created.Id}", created);
+        if (!ModelState.IsValid) return ValidationProblem(ModelState);
+        var created = await _service.CreateAsync(dto, ct);
+        return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
     }
 
-    [HttpPut("{id}")]
-    public async Task<IActionResult> UpdateProduct(string id, [FromBody] ProductDto productDto)
+    [HttpPut("{id:int}")]
+    public async Task<IActionResult> Update(int id, [FromBody] UpdateProductDto dto, CancellationToken ct)
     {
-        var updated = await _productService.UpdateProductAsync(id, productDto);
-        if (updated is null)
-            return NotFound(new { Message = $"Product with ID {id} not found" });
-
-        return Ok(updated);
+        if (!ModelState.IsValid) return ValidationProblem(ModelState);
+        var updated = await _service.UpdateAsync(id, dto, ct);
+        return updated is null ? NotFound(new { Message = $"Product {id} not found" }) : Ok(updated);
     }
 
-    [HttpDelete("{id}")]
-    public async Task<IActionResult> DeleteProduct(string id)
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> Delete(int id, CancellationToken ct)
     {
-        var deleted = await _productService.DeleteProductAsync(id);
-        if (!deleted)
-            return NotFound(new { Message = $"Product with ID {id} not found" });
-
-        return NoContent();
+        var ok = await _service.DeleteAsync(id, ct);
+        return ok ? NoContent() : NotFound(new { Message = $"Product {id} not found" });
     }
 }

@@ -1,15 +1,9 @@
 /* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, useState } from 'react';
 import type { ReactNode } from 'react';
+import type { ProductDto } from '../api/types';
 
-export interface Product {
-    id: string;
-    name: string;
-    price: number;
-    category: string;
-    image: string;
-    likes: number;
-}
+export type Product = ProductDto;
 
 export interface CartItem extends Product {
     quantity: number;
@@ -18,8 +12,8 @@ export interface CartItem extends Product {
 interface CartContextType {
     items: CartItem[];
     addToCart: (product: Product) => void;
-    removeFromCart: (productId: string) => void;
-    updateQuantity: (productId: string, quantity: number) => void;
+    removeFromCart: (productId: number) => void;
+    updateQuantity: (productId: number, quantity: number) => void;
     clearCart: () => void;
     totalItems: number;
     totalPrice: number;
@@ -31,7 +25,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     const [items, setItems] = useState<CartItem[]>([]);
 
     const addToCart = (product: Product) => {
-        setItems((prev) => {
+        setItems(prev => {
             const existing = prev.find(item => item.id === product.id);
             if (existing) {
                 return prev.map(item =>
@@ -42,18 +36,18 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
         });
     };
 
-    const removeFromCart = (productId: string) => {
-        setItems((prev) => prev.filter(item => item.id !== productId));
+    const removeFromCart = (productId: number) => {
+        setItems(prev => prev.filter(item => item.id !== productId));
     };
 
     const clearCart = () => setItems([]);
 
-    const updateQuantity = (productId: string, quantity: number) => {
+    const updateQuantity = (productId: number, quantity: number) => {
         if (quantity <= 0) {
             removeFromCart(productId);
             return;
         }
-        setItems((prev) =>
+        setItems(prev =>
             prev.map(item => item.id === productId ? { ...item, quantity } : item)
         );
     };

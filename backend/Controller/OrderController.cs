@@ -1,58 +1,58 @@
 using Microsoft.AspNetCore.Mvc;
-using miPastry.BusinessLogic.DTOs;
+using miPastry.Model.Order;
 using miPastry.BusinessLogic.Interfaces;
 
 namespace MiPastry.Api.Controller;
 
-[Route("api/[controller]")]
 [ApiController]
+[Route("api/[controller]")]
 public class OrderController : ControllerBase
 {
-    private readonly IOrderService _orderService;
-
-    public OrderController(IOrderService orderService)
-    {
-        _orderService = orderService;
-    }
+    private readonly IOrderService _service;
+    public OrderController(IOrderService service) => _service = service;
 
     [HttpGet("all")]
-    public async Task<IActionResult> GetAllOrders()
-    {
-        var orders = await _orderService.GetAllOrdersAsync();
-        return Ok(orders);
-    }
+    public async Task<IActionResult> GetAll(CancellationToken ct) =>
+        Ok(await _service.GetAllAsync(ct));
 
-    [HttpGet("{id}")]
-    public async Task<IActionResult> GetOrderById(string id)
-    {
-        var order = await _orderService.GetOrderByIdAsync(id);
-        if (order is null)
-            return NotFound(new { Message = $"Order with ID {id} not found" });
+    [HttpGet("user/{userId:int}")]
+    public async Task<IActionResult> GetByUser(int userId, CancellationToken ct) =>
+        Ok(await _service.GetByUserAsync(userId, ct));
 
-        return Ok(order);
-    }
-
-    [HttpGet("user/{email}")]
-    public async Task<IActionResult> GetOrdersByUser(string email)
+    [HttpGet("{id:int}")]
+    public async Task<IActionResult> GetById(int id, CancellationToken ct)
     {
-        var orders = await _orderService.GetOrdersByUserEmailAsync(email);
-        return Ok(orders);
+        var dto = await _service.GetByIdAsync(id, ct);
+        return dto is null ? NotFound(new { Message = $"Order {id} not found" }) : Ok(dto);
     }
 
     [HttpPost]
-    public async Task<IActionResult> CreateOrder([FromBody] OrderDto orderDto)
+    public async Task<IActionResult> Create([FromBody] CreateOrderDto dto, CancellationToken ct)
     {
-        var created = await _orderService.CreateOrderAsync(orderDto);
-        return Created($"/api/order/{created.Id}", created);
+        if (!ModelState.IsValid) return ValidationProblem(ModelState);
+        try
+        {
+            var created = await _service.CreateAsync(dto, ct);
+            return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { Message = ex.Message });
+        }
     }
 
-    [HttpDelete("{id}")]
-    public async Task<IActionResult> DeleteOrder(string id)
+    [HttpPut("{id:int}")]
+    public async Task<IActionResult> Update(int id, [FromBody] UpdateOrderDto dto, CancellationToken ct)
     {
-        var deleted = await _orderService.DeleteOrderAsync(id);
-        if (!deleted)
-            return NotFound(new { Message = $"Order with ID {id} not found" });
+        if (!ModelState.IsValid) return ValidationProblem(ModelState);
+        var updated = await _service.UpdateAsync(id, dto, ct);
+        return updated is null ? NotFound(new { Message = $"Order {id} not found" }) : Ok(updated);
+    }
 
-        return NoContent();
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> Delete(int id, CancellationToken ct)
+    {
+        var ok = await _service.DeleteAsync(id, ct);
+        return ok ? NoContent() : NotFound(new { Message = $"Order {id} not found" });
     }
 }
