@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using miPastry.Model.Product;
 using miPastry.BusinessLogic.Interfaces;
+using MiPastry.Api.Filters;
 
 namespace MiPastry.Api.Controller;
 
@@ -23,6 +24,7 @@ public class ProductsController : ControllerBase
     }
 
     [HttpPost]
+    [AdminMod]
     public async Task<IActionResult> Create([FromBody] CreateProductDto dto, CancellationToken ct)
     {
         if (!ModelState.IsValid) return ValidationProblem(ModelState);
@@ -31,6 +33,7 @@ public class ProductsController : ControllerBase
     }
 
     [HttpPut("{id:int}")]
+    [AdminMod]
     public async Task<IActionResult> Update(int id, [FromBody] UpdateProductDto dto, CancellationToken ct)
     {
         if (!ModelState.IsValid) return ValidationProblem(ModelState);
@@ -39,6 +42,7 @@ public class ProductsController : ControllerBase
     }
 
     [HttpDelete("{id:int}")]
+    [AdminMod]
     public async Task<IActionResult> Delete(int id, CancellationToken ct)
     {
         var ok = await _service.DeleteAsync(id, ct);

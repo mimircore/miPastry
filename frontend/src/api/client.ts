@@ -11,8 +11,17 @@ import type {
 export const API_BASE = 'http://localhost:5130';
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+    const userJson = localStorage.getItem('mipastry_user');
+    let role = '';
+    if (userJson) {
+        try { role = JSON.parse(userJson).role; } catch { /* ignore */ }
+    }
+
     const res = await fetch(`${API_BASE}${path}`, {
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+            'Content-Type': 'application/json',
+            ...(role ? { 'X-User-Role': role } : {})
+        },
         ...init,
     });
 

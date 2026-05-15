@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using miPastry.Model.User;
 using miPastry.BusinessLogic.Interfaces;
+using MiPastry.Api.Filters;
 
 namespace MiPastry.Api.Controller;
 
@@ -12,6 +13,7 @@ public class UserController : ControllerBase
     public UserController(IUserService service) => _service = service;
 
     [HttpGet("all")]
+    [AdminMod]
     public async Task<IActionResult> GetAll(CancellationToken ct) =>
         Ok(await _service.GetAllAsync(ct));
 
@@ -39,6 +41,7 @@ public class UserController : ControllerBase
     }
 
     [HttpDelete("{id:int}")]
+    [AdminMod]
     public async Task<IActionResult> Delete(int id, CancellationToken ct)
     {
         var ok = await _service.DeleteAsync(id, ct);

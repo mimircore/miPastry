@@ -47,7 +47,7 @@ public class ProductService : IProductService
         if (dto.IngredientIds.Count > 0)
         {
             var picked = await _ingredients.GetAllAsync(
-                i => dto.IngredientIds.Contains(i.Id), ct: ct);
+                i => dto.IngredientIds.Contains(i.Id), disableTracking: false, ct: ct);
             foreach (var i in picked) entity.Ingredients.Add(i);
         }
 
@@ -75,7 +75,7 @@ public class ProductService : IProductService
         if (dto.IngredientIds.Count > 0)
         {
             var picked = await _ingredients.GetAllAsync(
-                i => dto.IngredientIds.Contains(i.Id), ct: ct);
+                i => dto.IngredientIds.Contains(i.Id), disableTracking: false, ct: ct);
             foreach (var i in picked) entity.Ingredients.Add(i);
         }
 

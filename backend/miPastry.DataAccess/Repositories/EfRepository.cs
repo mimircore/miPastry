@@ -18,9 +18,10 @@ public class EfRepository<T> : IRepository<T> where T : class
     public async Task<IReadOnlyList<T>> GetAllAsync(
         Expression<Func<T, bool>>? predicate = null,
         Func<IQueryable<T>, IQueryable<T>>? include = null,
+        bool disableTracking = true,
         CancellationToken ct = default)
     {
-        IQueryable<T> query = _set.AsNoTracking();
+        IQueryable<T> query = disableTracking ? _set.AsNoTracking() : _set;
         if (include is not null) query = include(query);
         if (predicate is not null) query = query.Where(predicate);
         return await query.ToListAsync(ct);
@@ -45,9 +46,10 @@ public class EfRepository<T> : IRepository<T> where T : class
     public async Task<T?> FindAsync(
         Expression<Func<T, bool>> predicate,
         Func<IQueryable<T>, IQueryable<T>>? include = null,
+        bool disableTracking = true,
         CancellationToken ct = default)
     {
-        IQueryable<T> query = _set.AsNoTracking();
+        IQueryable<T> query = disableTracking ? _set.AsNoTracking() : _set;
         if (include is not null) query = include(query);
         return await query.FirstOrDefaultAsync(predicate, ct);
     }

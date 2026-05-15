@@ -7,6 +7,7 @@ public interface IRepository<T> where T : class
     Task<IReadOnlyList<T>> GetAllAsync(
         Expression<Func<T, bool>>? predicate = null,
         Func<IQueryable<T>, IQueryable<T>>? include = null,
+        bool disableTracking = true,
         CancellationToken ct = default);
 
     Task<T?> GetByIdAsync(
@@ -17,6 +18,7 @@ public interface IRepository<T> where T : class
     Task<T?> FindAsync(
         Expression<Func<T, bool>> predicate,
         Func<IQueryable<T>, IQueryable<T>>? include = null,
+        bool disableTracking = true,
         CancellationToken ct = default);
 
     Task<T> AddAsync(T entity, CancellationToken ct = default);

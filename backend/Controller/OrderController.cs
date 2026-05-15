@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using miPastry.Model.Order;
 using miPastry.BusinessLogic.Interfaces;
+using MiPastry.Api.Filters;
 
 namespace MiPastry.Api.Controller;
 
@@ -12,6 +13,7 @@ public class OrderController : ControllerBase
     public OrderController(IOrderService service) => _service = service;
 
     [HttpGet("all")]
+    [AdminMod]
     public async Task<IActionResult> GetAll(CancellationToken ct) =>
         Ok(await _service.GetAllAsync(ct));
 
@@ -42,6 +44,7 @@ public class OrderController : ControllerBase
     }
 
     [HttpPut("{id:int}")]
+    [AdminMod]
     public async Task<IActionResult> Update(int id, [FromBody] UpdateOrderDto dto, CancellationToken ct)
     {
         if (!ModelState.IsValid) return ValidationProblem(ModelState);
@@ -50,6 +53,7 @@ public class OrderController : ControllerBase
     }
 
     [HttpDelete("{id:int}")]
+    [AdminMod]
     public async Task<IActionResult> Delete(int id, CancellationToken ct)
     {
         var ok = await _service.DeleteAsync(id, ct);
