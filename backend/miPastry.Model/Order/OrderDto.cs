@@ -10,5 +10,6 @@ public class OrderDto
     public OrderStatus Status { get; set; }
     public decimal Total { get; set; }
     public int? PromotionId { get; set; }
+    public string? PaymentMethod { get; set; }
     public List<OrderItemDto> Items { get; set; } = new();
 }

@@ -58,8 +58,10 @@ export const api = {
             method: 'PUT',
             body: JSON.stringify(payload),
         }),
+    getAllUsers: () => request<UserDto[]>('/api/user/all'),
 
     getProducts: () => request<ProductDto[]>('/api/products'),
+    toggleLikeProduct: (id: number, increment: boolean) => request<ProductDto>(`/api/products/${id}/like?increment=${increment}`, { method: 'POST', body: '{}' }),
     getProduct: (id: number) => request<ProductDto>(`/api/products/${id}`),
     createProduct: (dto: CreateProductDto) =>
         request<ProductDto>('/api/products', {
@@ -78,6 +80,7 @@ export const api = {
 
     getOrdersByUser: (userId: number) =>
         request<OrderDto[]>(`/api/order/user/${userId}`),
+    getAllOrders: () => request<OrderDto[]>('/api/order/all'),
     createOrder: (dto: CreateOrderDto) =>
         request<OrderDto>('/api/order', {
             method: 'POST',

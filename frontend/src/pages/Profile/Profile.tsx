@@ -145,6 +145,19 @@ const Profile = () => {
                                 </p>
                             )}
                         </form>
+
+                        <div style={{ marginTop: '40px', padding: '20px', background: 'rgba(215, 169, 140, 0.1)', borderRadius: '12px', border: '1px dashed var(--accent-primary)' }}>
+                            <h3 style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--accent-primary)', marginBottom: '10px' }}>
+                                🎉 Your Rewards
+                            </h3>
+                            <p style={{ color: 'var(--text-main)', marginBottom: '15px' }}>Use the following promo code at checkout to get a 10% discount on your entire order!</p>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+                                <div style={{ padding: '10px 20px', background: '#fff', border: '1px solid var(--accent-primary)', borderRadius: '8px', fontWeight: 'bold', fontSize: '1.2rem', letterSpacing: '2px', color: 'var(--text-main)', userSelect: 'all' }}>
+                                    WELCOME10
+                                </div>
+                                <span style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>Valid until Dec 31, 2026</span>
+                            </div>
+                        </div>
                     </div>
                 )}
 
@@ -195,9 +208,14 @@ const Profile = () => {
                                             </div>
                                             <span className="order-total">${order.total.toFixed(2)}</span>
                                         </div>
+                                        {order.paymentMethod && (
+                                            <div style={{ padding: '0 25px', color: 'var(--text-muted)', fontSize: '0.9rem', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                                                <strong>Payment:</strong> <span style={{ textTransform: 'capitalize' }}>{order.paymentMethod}</span>
+                                            </div>
+                                        )}
                                         <div className="order-item-list">
                                             {order.items.map((item, idx) => (
-                                                <div key={item.id} className="order-item" style={{ borderBottom: idx !== order.items.length - 1 ? '1px solid rgba(141, 110, 99, 0.08)' : 'none' }}>
+                                                <div key={item.id} className="order-item" style={{ borderBottom: '1px solid rgba(141, 110, 99, 0.08)' }}>
                                                     <div className="order-item-placeholder"></div>
                                                     <div style={{ flex: 1 }}>
                                                         <div style={{ fontWeight: 600, color: 'var(--text-main)', fontSize: '0.95rem' }}>{item.product.name}</div>
@@ -208,6 +226,15 @@ const Profile = () => {
                                                     </div>
                                                 </div>
                                             ))}
+                                            <div className="order-item" style={{ borderBottom: 'none' }}>
+                                                <div className="order-item-placeholder" style={{ opacity: 0 }}></div>
+                                                <div style={{ flex: 1 }}>
+                                                    <div style={{ fontWeight: 600, color: 'var(--text-main)', fontSize: '0.95rem' }}>Delivery Fee</div>
+                                                </div>
+                                                <div style={{ fontWeight: 600, color: 'var(--accent-primary)' }}>
+                                                    $5.00
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
                                 ))}

@@ -20,7 +20,7 @@ public class AuthService : IAuthService
 
     public async Task<UserDto?> LoginAsync(LoginDto dto, CancellationToken ct = default)
     {
-        var user = await _users.FindAsync(u => u.Email == dto.Email, ct: ct);
+        var user = await _users.FindAsync(u => u.Email == dto.Email || u.Username == dto.Email, ct: ct);
         if (user is null) return null;
 
         if (!BCrypt.Net.BCrypt.Verify(dto.Password, user.PasswordHash))

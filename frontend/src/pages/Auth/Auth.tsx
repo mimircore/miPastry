@@ -47,9 +47,11 @@ const Auth = () => {
 
                 <form onSubmit={handleSubmit}>
                     <div>
-                        <label style={{ display: 'block', marginBottom: '8px', fontWeight: 600 }}>Email</label>
+                        <label style={{ display: 'block', marginBottom: '8px', fontWeight: 600 }}>
+                            {isLogin ? 'Email or Username' : 'Email'}
+                        </label>
                         <input
-                            type="email"
+                            type={isLogin ? "text" : "email"}
                             className="form-input"
                             value={email}
                             onChange={e => setEmail(e.target.value)}

@@ -48,4 +48,11 @@ public class ProductsController : ControllerBase
         var ok = await _service.DeleteAsync(id, ct);
         return ok ? NoContent() : NotFound(new { Message = $"Product {id} not found" });
     }
+
+    [HttpPost("{id:int}/like")]
+    public async Task<IActionResult> ToggleLike(int id, [FromQuery] bool increment, CancellationToken ct)
+    {
+        var updated = await _service.ToggleLikeAsync(id, increment, ct);
+        return updated is null ? NotFound(new { Message = $"Product {id} not found" }) : Ok(updated);
+    }
 }

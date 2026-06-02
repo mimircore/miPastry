@@ -9,4 +9,6 @@ public class CreateOrderDto
 
     [MinLength(1)]
     public List<CreateOrderItemDto> Items { get; set; } = new();
+    
+    public string PaymentMethod { get; set; } = "card";
 }

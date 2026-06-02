@@ -1,11 +1,15 @@
 using miPastry.BusinessLogic.Extensions;
 using miPastry.DataAccess.Extensions;
+using MiPastry.Api.Filters;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(c =>
+{
+    c.OperationFilter<SwaggerRoleHeaderFilter>();
+});
 
 builder.Services.AddDataAccess(builder.Configuration);
 builder.Services.AddBusinessLogic();

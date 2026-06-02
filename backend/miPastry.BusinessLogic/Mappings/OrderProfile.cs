@@ -10,7 +10,8 @@ public class OrderProfile : Profile
     public OrderProfile()
     {
         CreateMap<Order, OrderDto>()
-            .ForMember(d => d.Items, o => o.MapFrom(s => s.Items));
+            .ForMember(d => d.Items, o => o.MapFrom(s => s.Items))
+            .ForMember(d => d.PaymentMethod, o => o.MapFrom(s => s.Payment != null ? s.Payment.Method.ToString().ToLower() : null));
 
         CreateMap<OrderItem, OrderItemDto>()
             .ForMember(d => d.Product, o => o.MapFrom(s => new IdNameDto

@@ -2,8 +2,9 @@ import { Heart } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import type { Product } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { isInWishlist, toggleWishlist } from '../../utils/wishlist';
+import { api } from '../../api/client';
 import './ProductCard.css';
 
 interface ProductCardProps {
@@ -16,13 +17,28 @@ const ProductCard = ({ product }: ProductCardProps) => {
     const [liked, setLiked] = useState(() =>
         user ? isInWishlist(user.email, product.id) : false
     );
+    const [likesCount, setLikesCount] = useState(product.likes);
 
-    const handleLike = () => {
+    useEffect(() => {
+        setLikesCount(product.likes);
+    }, [product.likes]);
+
+    const handleLike = async () => {
         if (!user) {
             alert('Please log in to like this pastry!');
             return;
         }
-        setLiked(toggleWishlist(user.email, product.id));
+        const isNowLiked = toggleWishlist(user.email, product.id);
+        setLiked(isNowLiked);
+        setLikesCount(prev => isNowLiked ? prev + 1 : Math.max(0, prev - 1));
+        
+        try {
+            await api.toggleLikeProduct(product.id, isNowLiked);
+            // We just let the backend update it silently, or we could update local product state here
+            // but since we only display it, reloading the page will show the updated number.
+        } catch (err) {
+            console.error('Failed to toggle like on backend', err);
+        }
     };
 
     return (
@@ -50,7 +66,7 @@ const ProductCard = ({ product }: ProductCardProps) => {
                             <button onClick={(e) => { e.stopPropagation(); handleLike(); }} className="product-card-like-btn">
                                 <Heart size={16} color="var(--heart-color)" fill={liked ? 'var(--heart-color)' : 'transparent'} />
                             </button>
-                            <span className="product-card-like-count">{product.likes}</span>
+                            <span className="product-card-like-count">{likesCount}</span>
                         </div>
                     </div>
                 </div>

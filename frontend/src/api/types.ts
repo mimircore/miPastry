@@ -63,6 +63,7 @@ export interface OrderDto {
     status: OrderStatus;
     total: number;
     promotionId: number | null;
+    paymentMethod?: string;
     items: OrderItemDto[];
 }
 
@@ -74,5 +75,6 @@ export interface CreateOrderItemDto {
 export interface CreateOrderDto {
     userId: number;
     promotionId?: number | null;
+    paymentMethod?: string;
     items: CreateOrderItemDto[];
 }

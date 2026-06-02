@@ -98,4 +98,21 @@ public class ProductService : IProductService
         await _products.SaveChangesAsync(ct);
         return true;
     }
+
+    public async Task<ProductDto?> ToggleLikeAsync(int id, bool increment, CancellationToken ct = default)
+    {
+        var entity = await _products.GetByIdAsync(
+            id,
+            include: q => q.Include(p => p.Category).Include(p => p.Ingredients),
+            ct: ct);
+        if (entity is null) return null;
+
+        if (increment) entity.Likes++;
+        else if (entity.Likes > 0) entity.Likes--;
+
+        _products.Update(entity);
+        await _products.SaveChangesAsync(ct);
+
+        return _mapper.Map<ProductDto>(entity);
+    }
 }

@@ -28,7 +28,7 @@ public class OrderService : IOrderService
 
     private static Func<IQueryable<Order>, IQueryable<Order>> WithGraph()
         => q => q.Include(o => o.Items).ThenInclude(i => i.Product)
-                 .Include(o => o.Promotion);
+                 .Include(o => o.Promotion).Include(o => o.Payment);
 
     public async Task<IEnumerable<OrderDto>> GetAllAsync(CancellationToken ct = default)
     {
@@ -76,8 +76,15 @@ public class OrderService : IOrderService
                 .ToList()
         };
 
+        order.Payment = new Payment
+        {
+            Method = dto.PaymentMethod.ToLower() == "cash" ? miPastry.Domain.Enums.PaymentMethod.Cash : miPastry.Domain.Enums.PaymentMethod.Card,
+            PaidAt = DateTime.UtcNow
+        };
+
         var subtotal = order.Items.Sum(i => i.UnitPrice * i.Quantity);
-        order.Total = await ApplyDiscountAsync(subtotal, dto.PromotionId, ct);
+        var deliveryFee = 5m;
+        order.Total = await ApplyDiscountAsync(subtotal, dto.PromotionId, ct) + deliveryFee;
 
         await _orders.AddAsync(order, ct);
         await _orders.SaveChangesAsync(ct);
@@ -96,7 +103,8 @@ public class OrderService : IOrderService
         entity.PromotionId = dto.PromotionId;
 
         var subtotal = entity.Items.Sum(i => i.UnitPrice * i.Quantity);
-        entity.Total = await ApplyDiscountAsync(subtotal, dto.PromotionId, ct);
+        var deliveryFee = 5m;
+        entity.Total = await ApplyDiscountAsync(subtotal, dto.PromotionId, ct) + deliveryFee;
 
         _orders.Update(entity);
         await _orders.SaveChangesAsync(ct);
